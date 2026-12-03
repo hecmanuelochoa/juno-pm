@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Juno AI PM · Feedback review console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+button{font-family:inherit;cursor:pointer}
+th{text-align:left;font-weight:600;font-size:12px;color:#4B5563;padding:10px 12px;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #EEF0F3;font-size:13px;vertical-align:top}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F5F6F8; font-family: Inter, system-ui, sans-serif; color: #111827">
+
+  <aside style="flex: 1 1 220px; background: #0F172A; color: #E5E7EB; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box">
+    <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 8px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.5px">Juno</div>
+      <div style="font-size: 12px; color: #CBD5E1">AI PM · RocketShip</div>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+        <button onClick="{{n.pick}}" style="text-align: left; border: 0; border-radius: 8px; padding: 12px; min-height: 44px; font-size: 14px; font-weight: 500; background: {{n.bg}}; color: {{n.color}}">{{n.label}}</button>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; padding: 12px; border-radius: 8px; background: #1E293B; font-size: 12px; line-height: 1.5; color: #CBD5E1">
+      <div style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px">Draft mode</div>
+      Juno only creates drafts. Nothing is shared until a PM reviews it, and nothing is published outside RocketShip.
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 4px; background: #FEF3C7; color: #92400E">DRAFT · PENDING PM REVIEW</span>
+          <span style="font-size: 12px; color: #4B5563">{{viewName}}</span>
+        </div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.5px">{{reportTitle}}</h1>
+        <div style="font-size: 13px; color: #4B5563">Sources: JIRA support tickets · Slack resolution threads · Salesforce CRM · Last sync today 08:00 PT</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <div role="group" aria-label="Report period" style="display: flex; background: #E5E7EB; border-radius: 8px; padding: 3px">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="4">
+            <button onClick="{{p.pick}}" style="border: 0; border-radius: 6px; padding: 8px 12px; min-height: 38px; font-size: 13px; font-weight: 500; background: {{p.bg}}; color: {{p.color}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{shareInternal}}" style="border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-size: 14px; font-weight: 600; background: {{shareBg}}; color: {{shareColor}}">Share draft with PM team</button>
+        <button onClick="{{publishExternal}}" style="border: 1px solid #D1D5DB; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-size: 14px; font-weight: 500; background: #FFFFFF; color: #4B5563">Publish externally</button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px 16px">
+      <div style="font-size: 13px; color: #374151">Prototype with sample data. Every insight links back to its source, and gaps show as <span style="font-family: ui-monospace, monospace; color: #9A3412">[no info available]</span>.</div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #374151">
+        <span>PM review: <strong>{{reviewed}} of {{total}}</strong> line items</span>
+        <div style="width: 140px; height: 8px; border-radius: 4px; background: #E5E7EB; overflow: hidden"><div style="height: 8px; background: #0F766E; width: {{reviewPct}}"></div></div>
+      </div>
+    </div>
+
+    <sc-if value="{{hasNotice}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; gap: 12px; align-items: center; justify-content: space-between; border-radius: 10px; padding: 12px 16px; font-size: 14px; background: {{noticeBg}}; color: {{noticeColor}}">
+        <span>{{notice}}</span>
+        <button onClick="{{dismiss}}" style="border: 0; background: transparent; font-size: 13px; font-weight: 600; min-height: 36px; color: {{noticeColor}}">Dismiss</button>
+      </div>
+    </sc-if>
+
+    <!-- FEEDBACK TABLE + DETAIL -->
+    <sc-if value="{{isInbox}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+        <section style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #E5E7EB">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Categorized feedback line items</h2>
+            <div role="group" aria-label="Filter by source" style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{srcFilters}}" as="f" hint-placeholder-count="4">
+                <button onClick="{{f.pick}}" style="border-radius: 999px; padding: 6px 12px; min-height: 34px; font-size: 12px; font-weight: 500; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.color}}">{{f.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse; min-width: 760px">
+              <thead><tr><th>ID</th><th>Feedback</th><th>Category</th><th>Sources</th><th>Mentions</th><th>Sentiment</th><th>Customer</th><th>Review</th></tr></thead>
+              <tbody>
+                <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+                  <tr style="background: {{r.rowBg}}">
+                    <td style="font-family: ui-monospace, monospace; font-size: 12px; color: #4B5563; white-space: nowrap">{{r.id}}</td>
+                    <td><button onClick="{{r.pick}}" style="border: 0; background: transparent; padding: 0; text-align: left; font-size: 13px; font-weight: 500; color: #0F172A; text-decoration: underline; text-decoration-color: #CBD5E1; text-underline-offset: 3px; line-height: 1.4">{{r.title}}</button></td>
+                    <td style="white-space: nowrap">{{r.cat}}</td>
+                    <td><div style="display: flex; gap: 4px; flex-wrap: wrap"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="2"><span style="font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 4px; background: {{c.bg}}; color: {{c.color}}">{{c.label}}</span></sc-for></div></td>
+                    <td style="font-variant-numeric: tabular-nums; font-weight: 600">{{r.mentions}}</td>
+                    <td style="white-space: nowrap; color: {{r.sentColor}}">{{r.sent}}</td>
+                    <td style="color: {{r.custColor}}">{{r.customer}}</td>
+                    <td><span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{r.stBg}}; color: {{r.stColor}}">{{r.stLabel}}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside aria-label="Line item detail" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-family: ui-monospace, monospace; font-size: 12px; color: #4B5563">{{sel.id}} · {{sel.cat}}</span>
+            <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: {{sel.stBg}}; color: {{sel.stColor}}">{{sel.stLabel}}</span>
+          </div>
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.25">{{sel.title}}</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+            <div><div style="font-size: 11px; color: #4B5563">Mentions</div><div style="font-weight: 600">{{sel.mentions}}</div></div>
+            <div><div style="font-size: 11px; color: #4B5563">Sentiment</div><div style="font-weight: 600; color: {{sel.sentColor}}">{{sel.sent}}</div></div>
+            <div><div style="font-size: 11px; color: #4B5563">Customer</div><div style="font-weight: 600; color: {{sel.custColor}}">{{sel.customer}}</div></div>
+            <div><div style="font-size: 11px; color: #4B5563">ARR at stake</div><div style="font-weight: 600; color: {{sel.arrColor}}">{{sel.arr}}</div></div>
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #4B5563; margin-bottom: 4px">DRAFT INSIGHT</div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5">{{sel.insight}}</p>
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #4B5563; margin-bottom: 4px">SUGGESTED ACTION</div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5">{{sel.action}}</p>
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #4B5563; margin-bottom: 6px">TRACEABLE TO</div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{sel.refs}}" as="ref" hint-placeholder-count="3">
+                <li style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4"><span style="flex: none; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: {{ref.bg}}; color: {{ref.color}}">{{ref.src}}</span><span>{{ref.label}}</span></li>
+              </sc-for>
+            </ul>
+          </div>
+          <sc-if value="{{sel.hasMissing}}" hint-placeholder-val="{{ false }}">
+            <div style="border-radius: 8px; background: #FFF7ED; border: 1px solid #FED7AA; padding: 10px 12px">
+              <div style="font-size: 12px; font-weight: 700; color: #9A3412; margin-bottom: 4px">Missing data, not filled in by Juno</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #7C2D12">
+                <sc-for list="{{sel.missing}}" as="m" hint-placeholder-count="1"><li>{{m.text}}</li></sc-for>
+              </ul>
+            </div>
+          </sc-if>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button onClick="{{sel.approve}}" style="flex: 1 1 120px; border: 0; border-radius: 8px; padding: 10px 14px; min-height: 44px; font-size: 14px; font-weight: 600; background: #0F766E; color: #FFFFFF">Approve line item</button>
+            <button onClick="{{sel.reject}}" style="flex: 1 1 100px; border: 1px solid #D1D5DB; border-radius: 8px; padding: 10px 14px; min-height: 44px; font-size: 14px; font-weight: 500; background: #FFFFFF; color: #991B1B">Reject</button>
+          </div>
+        </aside>
+      </div>
+    </sc-if>
+
+    <!-- DASHBOARD -->
+    <sc-if value="{{isDash}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+            <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 16px">
+              <div style="font-size: 12px; color: #4B5563">{{k.label}}</div>
+              <div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums">{{k.value}}</div>
+              <div style="font-size: 12px; color: #4B5563; margin-top: 2px">{{k.sub}}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+          <section style="flex: 3 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px">
+            <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Mentions by category</h2>
+            <div style="font-size: 12px; color: #4B5563; margin-bottom: 14px">Change {{compareLabel}}</div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{catBars}}" as="b" hint-placeholder-count="7">
+                <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px 56px; gap: 10px; align-items: center; font-size: 13px">
+                  <span>{{b.label}}</span>
+                  <div style="height: 14px; background: #F1F5F9; border-radius: 3px"><div style="height: 14px; border-radius: 3px; background: #334155; width: {{b.width}}"></div></div>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{b.count}}</span>
+                  <span style="text-align: right; font-size: 12px; font-weight: 600; color: {{b.deltaColor}}">{{b.delta}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+          <div style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+            <section style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px">
+              <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">By source</h2>
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <sc-for list="{{srcBars}}" as="s" hint-placeholder-count="3">
+                  <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: 13px">
+                    <span>{{s.label}}</span>
+                    <div style="height: 14px; background: #F1F5F9; border-radius: 3px"><div style="height: 14px; border-radius: 3px; background: {{s.fill}}; width: {{s.width}}"></div></div>
+                    <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{s.count}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+            <section style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px">
+              <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">Sentiment mix</h2>
+              <div style="display: flex; height: 16px; border-radius: 4px; overflow: hidden; gap: 2px">
+                <sc-for list="{{sentBars}}" as="s" hint-placeholder-count="4"><div style="background: {{s.fill}}; width: {{s.width}}"></div></sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 12px">
+                <sc-for list="{{sentBars}}" as="s" hint-placeholder-count="4"><span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{s.fill}}"></span>{{s.label}} {{s.pct}}</span></sc-for>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+          <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px">
+            <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Trends Juno flagged</h2>
+            <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
+              <sc-for list="{{trends}}" as="t" hint-placeholder-count="3"><li>{{t.text}}</li></sc-for>
+            </ol>
+          </section>
+          <section style="flex: 1 1 380px; min-width: 0; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 18px">
+            <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 600; color: #7C2D12">Data gaps</h2>
+            <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: #7C2D12">
+              <sc-for list="{{gaps}}" as="g" hint-placeholder-count="4"><li>{{g.text}}</li></sc-for>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- PRESENTATION -->
+    <sc-if value="{{isDeck}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px">
+        <sc-for list="{{slides}}" as="sl" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden">
+            <div style="aspect-ratio: 16 / 9; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; position: relative; background: {{sl.bg}}; color: {{sl.color}}">
+              <span style="position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 6px; border-radius: 3px; background: #FEF3C7; color: #92400E">DRAFT</span>
+              <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.8">{{sl.kicker}}</div>
+              <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.2; max-width: 85%">{{sl.title}}</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; gap: 3px">
+                <sc-for list="{{sl.lines}}" as="ln" hint-placeholder-count="3"><li>{{ln.text}}</li></sc-for>
+              </ul>
+            </div>
+            <div style="padding: 10px 14px; font-size: 12px; color: #4B5563; border-top: 1px solid #E5E7EB">Slide {{sl.n}} · {{sl.note}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- SOURCES -->
+    <sc-if value="{{isSources}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Customer feedback sources</h2>
+          <div style="font-size: 13px; color: #4B5563">Juno reads only these sources. Each insight must trace back to at least one of them.</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+          <sc-for list="{{feedbackSources}}" as="s" hint-placeholder-count="3">
+            <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: {{s.bg}}; color: {{s.color}}">{{s.name}}</span><span style="font-size: 12px; color: #115E59; font-weight: 600">Connected</span></div>
+              <div style="font-size: 14px; font-weight: 600">{{s.scope}}</div>
+              <div style="font-size: 13px; color: #4B5563">{{s.detail}}</div>
+              <div style="font-size: 12px; color: #4B5563">{{s.sync}}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Product context sources</h2>
+          <div style="font-size: 13px; color: #4B5563">Uploaded by RocketShip PMs. Used to connect feedback to specs; never counted as customer feedback.</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+          <sc-for list="{{contextSources}}" as="s" hint-placeholder-count="2">
+            <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: #F3F4F6; color: #374151">{{s.name}}</span>
+              <div style="font-size: 13px; color: #4B5563">{{s.detail}}</div>
+              <div style="font-size: 12px; color: #4B5563">{{s.sync}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const SRC = {
+  JIRA: { bg: '#DBEAFE', color: '#1E3A8A' },
+  Slack: { bg: '#F3E8FF', color: '#6B21A8' },
+  Salesforce: { bg: '#E0F2FE', color: '#075985' },
+  Docs: { bg: '#F3F4F6', color: '#374151' }
+};
+const NA = '[no info available]';
+const ITEMS = [
+  { id: 'FB-101', cat: 'Billing', title: 'Duplicate charge after mid-cycle plan upgrade', split: { JIRA: 8, Slack: 3, Salesforce: 3 }, sent: 'Negative', customer: 'Acme Logistics +6 accounts', arr: '$184K',
+    insight: 'Upgrade proration double-bills customers who change plans mid-cycle. Volume rose after the Nov 24 pricing release.',
+    action: 'Review proration logic in the upgrade flow against Billing spec v2.3. Consider proactive credits for affected accounts.',
+    refs: [['JIRA', 'RS-2213 · Duplicate invoice after upgrade'], ['JIRA', 'RS-2219 · Charged twice for Pro plan'], ['Slack', '#billing-escalations · Nov 28 thread, resolved with manual refund'], ['Salesforce', 'Case 00048211 · Acme Logistics renewal risk'], ['Docs', 'Billing spec v2.3 · Proration rules']], missing: [] },
+  { id: 'FB-102', cat: 'Integrations', title: 'Requests for native HubSpot two-way sync', split: { Salesforce: 9 }, sent: 'Feature request', customer: 'Northwind Health +4 prospects', arr: NA,
+    insight: 'Raised in 9 sales conversations as a blocker during evaluation. No matching support tickets.',
+    action: 'Size demand with sales and check the CRM integrations market report before scoping.',
+    refs: [['Salesforce', 'Opportunity · Northwind Health evaluation notes'], ['Salesforce', 'Lead notes · 4 prospects, Nov 26 to Dec 2'], ['Docs', 'Market research · CRM integrations 2026']], missing: ['ARR at stake: opportunity amounts are empty in Salesforce'] },
+  { id: 'FB-103', cat: 'Onboarding', title: 'SSO setup fails for Okta tenants with custom domains', split: { JIRA: 4, Slack: 3 }, sent: 'Negative', customer: 'Brightline Labs +3 accounts', arr: '$62K',
+    insight: 'Okta tenants on custom domains hit a redirect error. Support fixes it each time with a manual config workaround.',
+    action: 'Turn the workaround documented in Slack into a product fix, and add validation to the SSO setup wizard.',
+    refs: [['JIRA', 'RS-2190 · Okta redirect loop'], ['JIRA', 'RS-2204 · SSO error on custom domain'], ['Slack', '#support-escalations · Dec 1 thread, workaround documented'], ['Docs', 'SSO system architecture v1.4']], missing: [] },
+  { id: 'FB-104', cat: 'Performance', title: 'Dashboards take 10s+ to load in workspaces with 50k+ records', split: { JIRA: 11 }, sent: 'Negative', customer: 'Contoso Retail +8 accounts', arr: '$240K',
+    insight: 'Load-time complaints concentrate in large workspaces. Tickets are still open with no resolution thread.',
+    action: 'Flag to engineering for profiling and confirm the target load time in the Dashboard PRD.',
+    refs: [['JIRA', 'RS-2177 · Dashboard timeout'], ['JIRA', 'RS-2201 · Slow load, 60k records'], ['JIRA', 'RS-2222 · Reports page hangs'], ['Docs', 'Dashboard PRD · Performance requirements']], missing: ['Root cause: no resolution recorded in Slack yet'] },
+  { id: 'FB-105', cat: 'Reporting', title: 'Customers want scheduled CSV exports', split: { Salesforce: 6 }, sent: 'Feature request', customer: NA, arr: NA,
+    insight: 'Sales reps logged 6 requests for recurring exports, but the notes do not name the accounts.',
+    action: 'Ask sales to tag accounts on these notes, then compare against the Reporting roadmap.',
+    refs: [['Salesforce', 'Inquiry notes · 6 entries, Nov 27 to Dec 2']], missing: ['Customer accounts: not recorded on CRM notes', 'ARR at stake: no linked opportunities'] },
+  { id: 'FB-106', cat: 'Usability', title: 'Admin permission labels are confusing', split: { Slack: 4 }, sent: 'Neutral', customer: 'Fabrikam Inc. +1 account', arr: NA,
+    insight: 'Support agents keep explaining the difference between the Editor and Manager roles.',
+    action: 'Review role naming with design and add helper text in admin settings.',
+    refs: [['Slack', '#support-escalations · 4 threads'], ['Docs', 'Admin settings spec v3.0']], missing: ['ARR at stake: accounts not linked to CRM'] },
+  { id: 'FB-107', cat: 'Praise', title: 'Mobile approvals cut review time', split: { Salesforce: 5 }, sent: 'Positive', customer: 'Tailspin Air +2 accounts', arr: '$95K',
+    insight: 'Customers name mobile approvals as a reason to add seats at renewal.',
+    action: 'Share with marketing as a proof point once a PM approves it.',
+    refs: [['Salesforce', 'Renewal notes · Tailspin Air'], ['Salesforce', 'Expansion opportunities · 2 accounts']], missing: [] },
+  { id: 'FB-108', cat: 'Billing', title: 'EU invoices do not show the VAT breakdown', split: { JIRA: 3 }, sent: 'Negative', customer: NA, arr: NA,
+    insight: '3 tickets from EU customers. The reporting accounts are missing from the tickets.',
+    action: 'Confirm VAT requirements in the Billing spec and ask support for account details.',
+    refs: [['JIRA', 'RS-2225 · No VAT line'], ['JIRA', 'RS-2228 · Invoice rejected by finance'], ['JIRA', 'RS-2230 · VAT number missing']], missing: ['Customer accounts: missing from tickets', 'ARR at stake: no CRM link'] }
+];
+const PERIODS = {
+  Daily: { f: 1, title: 'Daily report · Dec 3, 2026', cmp: 'vs. Dec 2' },
+  Monthly: { f: 21, title: 'Monthly report · November 2026', cmp: 'vs. October 2026' },
+  Quarterly: { f: 63, title: 'Quarterly report · Q3 2026', cmp: 'vs. Q2 2026' },
+  Yearly: { f: 248, title: 'Yearly report · 2026 to date', cmp: 'vs. same period of 2025' }
+};
+const DELTAS = {
+  Daily: { Billing: 42, Performance: 10, Integrations: 0, Onboarding: 17, Reporting: -14, Praise: 25, Usability: 0 },
+  Monthly: { Billing: 65, Performance: 22, Integrations: 12, Onboarding: -8, Reporting: 5, Praise: 30, Usability: -20 },
+  Quarterly: { Billing: 38, Performance: 41, Integrations: 27, Onboarding: -15, Reporting: 18, Praise: 12, Usability: -5 },
+  Yearly: { Billing: 21, Performance: 55, Integrations: 64, Onboarding: -30, Reporting: 33, Praise: 48, Usability: 9 }
+};
+const SENT = { Negative: '#C2410C', 'Feature request': '#1D4ED8', Neutral: '#6B7280', Positive: '#0F766E' };
+const ST = {
+  pending: { label: 'Pending review', bg: '#FEF3C7', color: '#92400E' },
+  approved: { label: 'Approved', bg: '#CCFBF1', color: '#115E59' },
+  rejected: { label: 'Rejected', bg: '#FEE2E2', color: '#991B1B' }
+};
+const fmt = (n) => n.toLocaleString('en-US');
+const sumSplit = (it) => Object.values(it.split).reduce((a, b) => a + b, 0);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'inbox', period: 'Daily', sel: 'FB-101', status: {}, src: 'All', notice: '', tone: 'info' };
+  }
+  setStatus(id, s) {
+    const status = Object.assign({}, this.state.status, { [id]: s });
+    const idx = ITEMS.findIndex((i) => i.id === id);
+    const next = ITEMS.slice(idx + 1).concat(ITEMS.slice(0, idx)).find((i) => !status[i.id]);
+    this.setState({ status, sel: next ? next.id : id, notice: '' });
+  }
+  renderVals() {
+    const st = this.state;
+    const P = PERIODS[st.period];
+    const f = P.f;
+    const D = DELTAS[st.period];
+    const reviewed = ITEMS.filter((i) => st.status[i.id]).length;
+    const total = ITEMS.length;
+    const all = reviewed === total;
+
+    const views = [['inbox', 'Feedback line items'], ['dashboard', 'Insights dashboard'], ['deck', 'Draft presentation'], ['sources', 'Connected sources']];
+    const nav = views.map(([k, label]) => ({ label, bg: st.view === k ? '#1E293B' : 'transparent', color: st.view === k ? '#FFFFFF' : '#CBD5E1', pick: () => this.setState({ view: k }) }));
+    const periods = Object.keys(PERIODS).map((k) => ({ label: k, bg: st.period === k ? '#FFFFFF' : 'transparent', color: st.period === k ? '#111827' : '#374151', pick: () => this.setState({ period: k }) }));
+    const srcFilters = ['All', 'JIRA', 'Slack', 'Salesforce'].map((k) => ({ label: k, bg: st.src === k ? '#0F172A' : '#FFFFFF', color: st.src === k ? '#FFFFFF' : '#374151', border: st.src === k ? '#0F172A' : '#D1D5DB', pick: () => this.setState({ src: k }) }));
+
+    const decorate = (it) => {
+      const s = ST[st.status[it.id] || 'pending'];
+      return Object.assign({}, it, {
+        mentions: fmt(sumSplit(it) * f),
+        chips: Object.keys(it.split).map((k) => ({ label: k, bg: SRC[k].bg, color: SRC[k].color })),
+        sentColor: SENT[it.sent],
+        custColor: it.customer === NA ? '#9A3412' : '#111827',
+        arrColor: it.arr === NA ? '#9A3412' : '#111827',
+        stLabel: s.label, stBg: s.bg, stColor: s.color
+      });
+    };
+    const rows = ITEMS.filter((i) => st.src === 'All' || i.split[st.src]).map((it) => Object.assign(decorate(it), {
+      rowBg: it.id === st.sel ? '#F0FDFA' : '#FFFFFF',
+      pick: () => this.setState({ sel: it.id })
+    }));
+    const selItem = ITEMS.find((i) => i.id === st.sel) || ITEMS[0];
+    const sel = Object.assign(decorate(selItem), {
+      refs: selItem.refs.map(([src, label]) => ({ src, label, bg: SRC[src].bg, color: SRC[src].color })),
+      missing: selItem.missing.map((text) => ({ text })),
+      hasMissing: selItem.missing.length > 0,
+      approve: () => this.setStatus(selItem.id, 'approved'),
+      reject: () => this.setStatus(selItem.id, 'rejected')
+    });
+
+    const cats = {};
+    ITEMS.forEach((i) => { cats[i.cat] = (cats[i.cat] || 0) + sumSplit(i) * f; });
+    const catList = Object.keys(cats).sort((a, b) => cats[b] - cats[a]);
+    const maxCat = cats[catList[0]];
+    const catBars = catList.map((c) => {
+      const d = D[c];
+      return { label: c, count: fmt(cats[c]), width: Math.round((cats[c] / maxCat) * 100) + '%', delta: d > 0 ? '+' + d + '%' : d < 0 ? '−' + Math.abs(d) + '%' : '0%', deltaColor: d > 0 ? '#C2410C' : d < 0 ? '#0F766E' : '#4B5563' };
+    });
+    const srcTot = { JIRA: 0, Slack: 0, Salesforce: 0 };
+    ITEMS.forEach((i) => Object.keys(i.split).forEach((k) => { srcTot[k] += i.split[k] * f; }));
+    const maxSrc = Math.max(srcTot.JIRA, srcTot.Slack, srcTot.Salesforce);
+    const srcBars = Object.keys(srcTot).map((k) => ({ label: k, count: fmt(srcTot[k]), width: Math.round((srcTot[k] / maxSrc) * 100) + '%', fill: SRC[k].color }));
+    const totalMentions = ITEMS.reduce((a, i) => a + sumSplit(i), 0) * f;
+    const sentTot = {};
+    ITEMS.forEach((i) => { sentTot[i.sent] = (sentTot[i.sent] || 0) + sumSplit(i) * f; });
+    const sentBars = Object.keys(SENT).map((k) => ({ label: k, fill: SENT[k], width: ((sentTot[k] || 0) / totalMentions * 100).toFixed(1) + '%', pct: Math.round((sentTot[k] || 0) / totalMentions * 100) + '%' }));
+    const gapItems = ITEMS.filter((i) => i.missing.length);
+    const kpis = [
+      { label: 'Feedback records processed', value: fmt(totalMentions), sub: 'JIRA, Slack and Salesforce' },
+      { label: 'Categorized line items', value: String(total), sub: catList.length + ' categories' },
+      { label: 'Negative sentiment share', value: sentBars[0].pct, sub: 'of all mentions' },
+      { label: 'Line items with data gaps', value: gapItems.length + ' of ' + total, sub: 'left as ' + NA }
+    ];
+    const rising = catList.slice().sort((a, b) => D[b] - D[a]);
+    const trends = rising.slice(0, 2).map((c) => ({ text: c + ' feedback is up ' + D[c] + '% ' + P.cmp + ' (' + fmt(cats[c]) + ' mentions). Top item: ' + ITEMS.find((i) => i.cat === c).title + '.' }));
+    const falling = rising[rising.length - 1];
+    trends.push({ text: falling + ' feedback changed ' + (D[falling] > 0 ? '+' : '') + D[falling] + '% ' + P.cmp + ', the lowest change of any category.' });
+    const gaps = gapItems.map((i) => ({ text: i.id + ' · ' + i.missing.join('; ') }));
+
+    const approved = ITEMS.filter((i) => st.status[i.id] === 'approved');
+    const actionSrc = approved.length ? approved : ITEMS.slice(0, 3);
+    const slides = [
+      { n: 1, kicker: 'ROCKETSHIP · CUSTOMER FEEDBACK', title: 'Customer feedback insights: ' + P.title.split(' · ')[1], bg: '#0F172A', color: '#F8FAFC', lines: [{ text: fmt(totalMentions) + ' feedback records from JIRA, Slack and Salesforce' }, { text: total + ' categorized line items, ' + reviewed + ' reviewed by a PM' }], note: 'Title' },
+      { n: 2, kicker: 'TRENDS ' + P.cmp.toUpperCase(), title: 'Billing and performance lead the feedback', bg: '#FFFFFF', color: '#111827', lines: catBars.slice(0, 3).map((b) => ({ text: b.label + ': ' + b.count + ' mentions (' + b.delta + ')' })), note: 'Quantified trends' },
+      { n: 3, kicker: 'RECOMMENDED ACTIONS', title: approved.length ? 'Actions from approved line items' : 'Actions (waiting for PM approval)', bg: '#FFFFFF', color: '#111827', lines: actionSrc.slice(0, 3).map((i) => ({ text: i.id + ': ' + i.action })), note: approved.length ? approved.length + ' approved item(s)' : 'Fills from approved items' },
+      { n: 4, kicker: 'DATA GAPS', title: gapItems.length + ' line items have missing data', bg: '#FFF7ED', color: '#7C2D12', lines: gapItems.slice(0, 3).map((i) => ({ text: i.id + ': ' + i.missing[0] })), note: 'Shown, never filled in' }
+    ];
+
+    const feedbackSources = [
+      { name: 'JIRA', bg: SRC.JIRA.bg, color: SRC.JIRA.color, scope: 'Customer support tickets', detail: 'Project RS · all support ticket types', sync: 'Last sync 08:00 PT · ' + srcTot.JIRA + ' new records today' },
+      { name: 'Slack', bg: SRC.Slack.bg, color: SRC.Slack.color, scope: 'Ticket resolution threads', detail: '#support-escalations, #billing-escalations', sync: 'Last sync 08:00 PT · ' + srcTot.Slack + ' new records today' },
+      { name: 'Salesforce', bg: SRC.Salesforce.bg, color: SRC.Salesforce.color, scope: 'CRM inquiries, feedback and leads', detail: 'Notes logged by sales reps', sync: 'Last sync 08:00 PT · ' + srcTot.Salesforce + ' new records today' }
+    ];
+    const contextSources = [
+      { name: 'Internal product docs', detail: 'Product specs, PRDs, customer requirements, system architecture', sync: '14 documents uploaded by PMs' },
+      { name: 'Market research reports', detail: 'Reports uploaded by RocketShip PMs', sync: '2 reports uploaded' }
+    ];
+
+    const toneMap = { info: ['#ECFDF5', '#065F46'], warn: ['#FFF7ED', '#9A3412'], block: ['#FEF2F2', '#991B1B'] };
+    const tone = toneMap[st.tone] || toneMap.info;
+    const viewNames = { inbox: 'Feedback line items', dashboard: 'Insights dashboard', deck: 'Draft presentation', sources: 'Connected sources' };
+
+    return {
+      nav, periods, srcFilters, rows, sel, catBars, srcBars, sentBars, kpis, trends, gaps, slides, feedbackSources, contextSources,
+      isInbox: st.view === 'inbox', isDash: st.view === 'dashboard', isDeck: st.view === 'deck', isSources: st.view === 'sources',
+      viewName: viewNames[st.view], reportTitle: P.title, compareLabel: P.cmp,
+      reviewed, total, reviewPct: Math.round((reviewed / total) * 100) + '%',
+      shareBg: all ? '#0F766E' : '#E5E7EB', shareColor: all ? '#FFFFFF' : '#374151',
+      hasNotice: !!st.notice, notice: st.notice, noticeBg: tone[0], noticeColor: tone[1],
+      dismiss: () => this.setState({ notice: '' }),
+      shareInternal: () => all
+        ? this.setState({ notice: 'Draft shared with the RocketShip PM team (internal only). ' + approved.length + ' approved line items included, rejected items left out.', tone: 'info' })
+        : this.setState({ notice: 'Review all ' + total + ' line items before sharing. ' + (total - reviewed) + ' still pending.', tone: 'warn' }),
+      publishExternal: () => this.setState({ notice: 'Blocked: Juno only creates internal drafts. Publishing outside RocketShip is turned off.', tone: 'block' })
+    };
+  }
+}
+</script>
+</body>
+</html>
