@@ -9,10 +9,10 @@
 <style>
 /*
 VOICE: a calm internal operations console; precise, ruled, nothing decorative.
-IDEA: a planning office's briefing binder: one ruled report, a verdict in the margin.
-PICTURE: the ranked risk list and the ruled tables are the picture; the app itself.
+IDEA: a planning office's briefing binder: one ruled report, the verdict up front.
+PICTURE: the dashboard and the ranked risk list are the picture; the app itself.
 COLOUR and TYPE: stone ground, black ink, white panels, one brick accent for risk; Schibsted Grotesk.
-LAYOUT: dark sidebar, review bar on top, one content column; stacks on phones.
+LAYOUT: dark sidebar, action bar on top, one report column: dashboard, summary, then the tables.
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#f1ede7);
@@ -21,18 +21,19 @@ LAYOUT: dark sidebar, review bar on top, one content column; stacks on phones.
 --ok:light-dark(#2f5d46,#8fd1ad);--okbg:light-dark(#e2eee7,#1d2f25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
 .side{flex:1 1 220px;background:var(--side);color:var(--sideink);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
 .main{flex:999 1 600px;padding:22px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:18px}
 .brand{padding:0 10px}.brand b{display:block;font-size:26px;letter-spacing:-.02em}.brand span{font-size:13px;color:#b9b2a8}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px 12px;border-radius:6px;color:#cfc8be;font-size:14.5px}
-.nav button[aria-current=page]{background:#2b2723;color:#fff;font-weight:600}
+.nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:6px;color:#cfc8be;font-size:14.5px}
+.nav button:hover:not([disabled]){background:#2b2723;color:#fff}
 .nav button[disabled]{opacity:.4;cursor:not-allowed}
-.nav .n{font-size:12px;color:#9c958b}
 .sidefoot{margin-top:auto;border-top:1px solid #34302b;padding:14px 10px 0;font-size:12.5px;color:#b9b2a8;line-height:1.5}
 .sidefoot b{color:#fff;display:block;margin-bottom:2px}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
@@ -46,21 +47,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offs
 h1{font-size:clamp(26px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
 h3{font-size:15px;margin:22px 0 8px}
+.eyebrow{font-size:13px;color:var(--mute);margin:0 0 4px}
 .mute{color:var(--mute)}.small{font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px}
-.cite{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.cite b{font-weight:600;color:var(--ink)}
+.cite{display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.45}
+.cite.inline{display:inline}
 .na{font-style:italic;color:var(--brick)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;padding:10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th{font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;padding:10px;border-bottom:2px solid var(--ink);vertical-align:bottom}
 td{padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:14px}
 tr:last-child td{border-bottom:0}
 .id{font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--soft);white-space:nowrap}
 .srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
 .src{border:1px solid var(--rule);border-radius:8px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
-.src .code{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--brick)}
 .src .st{font-size:12.5px;color:var(--mute);margin-top:auto}
+.block{display:flex;flex-direction:column;gap:16px}
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 .risk{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
 .risk:first-of-type{border-top:0;padding-top:4px}
@@ -68,21 +70,28 @@ tr:last-child td{border-bottom:0}
 .risk p{margin:0 0 6px}
 .dec{display:block;margin-top:6px;padding:8px 12px;border-radius:6px;background:var(--soft);font-size:14px}
 .margin{display:flex;flex-direction:column;gap:14px}
-.verdict{border-left:0;background:var(--ink);color:var(--panel);border-radius:10px;padding:18px}
-.verdict .big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .list li{font-size:14px;line-height:1.5}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.tile.dark{background:var(--ink);color:var(--panel);border-color:var(--ink)}.tile.dark .mute,.tile.dark .cite{color:inherit;opacity:.78}
 .tile .v{font-size:clamp(30px,3.4vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:4px 0}
 .meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;min-width:90px}.meter i{display:block;height:100%;background:var(--brick)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
 .dot.off{background:transparent;border:1px solid var(--rule)}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.matrix th:not(:first-child),.matrix td:not(:first-child){text-align:center}
+.matrix th{min-width:96px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .seg button{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);font-size:13.5px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+details.fold{background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 20px;font-weight:600;font-size:16px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+details.fold>summary .mute{font-weight:400;font-size:13px;margin-left:auto;margin-right:10px}
+details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--panel);padding:12px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:5}
-.toast.block{background:var(--brick);color:#fff}
 .progress{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .progress li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:8px}
 .sample{font-size:12.5px;color:var(--mute)}
@@ -95,96 +104,90 @@ tr:last-child td{border-bottom:0}
 <div class="app">
   <aside class="side">
     <div class="brand"><b>Juno</b><span>AI PM · RocketShip</span></div>
-    <nav class="nav" aria-label="Main" id="nav"></nav>
-    <div class="sidefoot"><b>Draft mode</b>Juno writes drafts from five RocketShip documents. A PM reviews every draft. Nothing leaves RocketShip.</div>
+    <nav class="nav" aria-label="Jump to" id="nav">
+      <button type="button" data-go="sources">Sources</button>
+      <button type="button" data-go="dashboard" disabled>Dashboard</button>
+      <button type="button" data-go="summary" disabled>Summary</button>
+      <button type="button" data-go="foldOverall" disabled>Overall table</button>
+      <button type="button" data-go="foldSources" disabled>Source tables</button>
+    </nav>
+    <div class="sidefoot"><b>Draft mode</b>Juno writes drafts from five RocketShip documents. A PM reviews every draft before anyone else sees it.</div>
   </aside>
 
   <main class="main">
-    <div class="bar" id="topbar">
-      <div class="row"><span class="pill" id="pill">Draft · pending PM review</span><span class="small mute" id="pillText">Run the analysis to create a draft report.</span></div>
+    <div class="bar">
+      <div class="row"><span class="pill" id="pill">Draft · pending PM review</span><span class="small mute" id="pillText">Run the report to create a draft.</span></div>
       <div class="row">
-        <button class="btn" id="review" disabled>Mark as reviewed</button>
-        <button class="btn" id="share" disabled>Share with PM team</button>
-        <button class="btn" id="publish">Publish externally</button>
+        <button class="btn" id="restart">Restart</button>
+        <button class="btn" id="review" disabled>Mark draft as reviewed</button>
+        <button class="btn" id="share" disabled>Send draft to PM team for review</button>
       </div>
     </div>
 
     <!-- SOURCES -->
-    <section data-view="sources" class="fade">
+    <section id="sources" class="fade">
       <div class="panel">
         <h1>Customer and product insights</h1>
-        <p class="mute" style="max-width:68ch;margin:8px 0 0">Juno reads only these five RocketShip documents, turns each into a table, joins the tables by theme, and drafts the risks and decisions that most deserve a PM’s attention. Every claim cites its source line.</p>
+        <p class="mute" style="max-width:68ch;margin:8px 0 0">Juno reads only these five RocketShip documents, turns each into a table, joins the tables by theme, and drafts the risks and decisions that most deserve a PM’s attention. Every claim names its source document.</p>
         <div class="srcgrid" id="srcCards"></div>
         <div class="row" style="margin-top:18px">
-          <button class="btn primary" id="run">Run analysis</button>
+          <button class="btn primary" id="run">Run report</button>
           <span class="small mute" id="runHint">Takes a few seconds. Creates a draft only.</span>
         </div>
         <ul class="progress" id="progress" hidden></ul>
       </div>
     </section>
 
-    <!-- SUMMARY -->
-    <section data-view="summary" hidden class="fade">
-      <div class="hero">
-        <div class="panel">
-          <p class="small mute" style="margin:0 0 4px">Draft summary</p>
-          <h1 style="margin-bottom:14px">Pearson Co’s renewal and Acme Corp’s promises need a decision first</h1>
-          <div id="risks"></div>
-        </div>
-        <div class="margin">
-          <div class="verdict">
-            <div class="small" style="opacity:.75">ARR on flagged accounts</div>
-            <div class="big">$170k</div>
-            <div class="small" style="opacity:.85;margin-top:6px">Pearson Co $50k renewal in 45 days, at risk. Initech $120k, expansion pending. <span style="opacity:.75">[PIP-1, PIP-6]</span></div>
-          </div>
-          <div class="panel"><h2>On track</h2><ul class="list" id="ok"></ul></div>
-          <div class="panel"><h2>Missing data</h2><p class="small mute" style="margin:0 0 10px">Left as <span class="na">[no info available]</span>. Juno doesn’t fill these in.</p><ul class="list" id="gaps"></ul></div>
-        </div>
-      </div>
-    </section>
+    <!-- REPORT -->
+    <div id="report" hidden class="block fade">
 
-    <!-- DASHBOARD -->
-    <section data-view="dashboard" hidden class="fade">
-      <div style="display:flex;flex-direction:column;gap:18px">
-        <div><p class="small mute" style="margin:0 0 4px">Draft dashboard</p><h1>Trust work is full; the slack sits where the AI ask lands</h1></div>
+      <section id="dashboard" class="block">
+        <div><p class="eyebrow">Draft dashboard</p><h1>Trust work is full; the slack sits where the AI ask lands</h1></div>
         <div class="tiles" id="tiles"></div>
         <div class="hero">
           <div class="panel">
             <h2>Engineering capacity</h2>
             <p class="small mute" style="margin:0 0 6px">Load is 100% minus each pod’s stated slack. 18 engineers across 4 pods.</p>
-            <div class="scroll"><table class="stack"><thead><tr><th>Pod</th><th>Eng.</th><th>Slack</th><th>Load</th><th>Committed to</th><th></th></tr></thead><tbody id="pods"></tbody></table></div>
+            <div class="scroll"><table class="stack"><thead><tr><th>Pod</th><th>Engineers</th><th>Slack</th><th>Load</th><th>Committed to</th></tr></thead><tbody id="pods"></tbody></table></div>
           </div>
           <div class="panel"><h2>Qualitative signals</h2><ul class="list" id="qual" style="margin-top:10px"></ul></div>
         </div>
         <div class="panel">
           <h2>Where each theme shows up</h2>
           <p class="small mute" style="margin:0 0 6px">How the five source tables relate. A theme raised in more sources is better supported.</p>
-          <div class="scroll"><table><thead><tr><th>Theme</th><th>ENG</th><th>RDM</th><th>SIG</th><th>STR</th><th>PIP</th><th>Coverage</th></tr></thead><tbody id="matrix"></tbody></table></div>
+          <div class="scroll"><table class="matrix"><thead><tr id="matrixHead"></tr></thead><tbody id="matrix"></tbody></table></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- OVERALL -->
-    <section data-view="overall" hidden class="fade">
-      <div class="panel">
-        <p class="small mute" style="margin:0 0 4px">Draft overall table</p>
-        <h1 style="margin-bottom:6px">Eight themes, joined across all five sources</h1>
-        <p class="mute small" style="margin:0 0 12px">Every data point behind the summary.</p>
-        <div class="scroll"><table class="stack"><thead><tr><th>Theme</th><th>Priority</th><th>Accounts and revenue</th><th>What the sources say</th><th>Owner / capacity</th><th>Status</th><th>Sources</th></tr></thead><tbody id="overall"></tbody></table></div>
-      </div>
-    </section>
+      <section id="summary" class="hero">
+        <div class="panel">
+          <p class="eyebrow">Draft summary</p>
+          <h1 style="margin-bottom:14px">Pearson Co’s renewal and Acme Corp’s promises need a decision first</h1>
+          <div id="risks"></div>
+        </div>
+        <div class="margin">
+          <div class="panel"><h2>On track</h2><ul class="list" id="ok" style="margin-top:8px"></ul></div>
+          <div class="panel"><h2>Missing data</h2><p class="small mute" style="margin:0 0 10px">Left as <span class="na">[no info available]</span>. Juno doesn’t fill these in.</p><ul class="list" id="gaps"></ul></div>
+        </div>
+      </section>
 
-    <!-- SOURCE TABLES -->
-    <section data-view="tables" hidden class="fade">
-      <div class="panel">
-        <p class="small mute" style="margin:0 0 4px">Draft source tables</p>
-        <h1 style="margin-bottom:6px">One table per document</h1>
-        <p class="mute small" style="margin:0">Shared columns (Theme, Priority, Account, Owner) let rows join across sources.</p>
-        <div class="seg" id="seg" role="group" aria-label="Pick a source"></div>
-        <h3 id="srcTitle"></h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Theme</th><th>Data point</th><th>Priority</th><th>Account</th><th>Owner / pod</th></tr></thead><tbody id="srcRows"></tbody></table></div>
-      </div>
-    </section>
+      <details class="fold" id="foldOverall">
+        <summary>Show overall table<span class="mute">8 themes joined across all five sources</span></summary>
+        <div class="inner">
+          <div class="scroll"><table class="stack"><thead><tr><th>Theme</th><th>Priority</th><th>Accounts and revenue</th><th>What the sources say</th><th>Owner / capacity</th><th>Status</th><th>Sources</th></tr></thead><tbody id="overall"></tbody></table></div>
+        </div>
+      </details>
+
+      <details class="fold" id="foldSources">
+        <summary>Show source tables<span class="mute">One table per document, 38 items</span></summary>
+        <div class="inner">
+          <p class="small mute" style="margin:10px 0 8px">Shared columns (Theme, Priority, Account, Owner) let rows join across sources. Item numbers match the citations in the report.</p>
+          <div class="seg" id="seg" role="group" aria-label="Pick a source document"></div>
+          <h3 id="srcTitle"></h3>
+          <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Theme</th><th>Data point</th><th>Priority</th><th>Account</th><th>Owner / pod</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+        </div>
+      </details>
+    </div>
 
     <p class="sample">Prototype. Every figure comes from the five RocketShip source documents in the juno-pm repo.</p>
   </main>
@@ -314,79 +317,99 @@ const QUAL = [
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt = s => esc(s).split(esc(NA)).join('<span class="na">' + esc(NA) + '</span>');
-const cite = c => '<span class="cite">[' + esc(c) + ']</span>';
+const NAME = {}; SOURCES.forEach(s => { NAME[s.code] = s.file.replace(/\.md$/, ''); });
+// "ENG-7, RDM-5, RDM-6" -> "Source: Engineering Capacity Note (item 7); Product Quarterly Roadmap (items 5, 6)"
+function cite(c, inline){
+  const g = {};
+  c.split(',').map(x => x.trim()).forEach(id => { const [k, n] = id.split('-'); (g[k] = g[k] || []).push(n); });
+  const keys = Object.keys(g);
+  return '<span class="cite' + (inline ? ' inline' : '') + '">' + (keys.length > 1 ? 'Sources: ' : 'Source: ') + keys.map(k => esc(NAME[k]) + ' (item' + (g[k].length > 1 ? 's ' : ' ') + g[k].join(', ') + ')').join('; ') + '</span>';
+}
 const $ = id => document.getElementById(id);
-const VIEWS = [['sources','Sources',''],['summary','Summary',''],['dashboard','Dashboard',''],['overall','Overall table',''],['tables','Source tables','']];
-let ran = false, view = 'sources';
 
-function renderNav(){
-  $('nav').innerHTML = VIEWS.map(([k,l]) => {
-    const n = k === 'sources' ? '5' : k === 'tables' ? '38' : k === 'overall' ? '8' : '';
-    return '<button type="button" data-v="' + k + '"' + (view === k ? ' aria-current="page"' : '') + (!ran && k !== 'sources' ? ' disabled' : '') + '>' + l + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
-  }).join('');
-}
-function go(k){
-  view = k; renderNav();
-  document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== k);
-  window.scrollTo({top:0});
-}
-$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) go(b.dataset.v); });
-
-$('srcCards').innerHTML = SOURCES.map(s => '<div class="src"><span class="code">' + s.code + '</span><b>' + esc(s.file.replace('.md','')) + '</b><span class="small mute">' + esc(s.about) + '</span><span class="st" data-st="' + s.code + '">Not read yet</span></div>').join('');
+const srcCardsHTML = () => SOURCES.map(s => '<div class="src"><b>' + esc(NAME[s.code]) + '</b><span class="small mute">' + esc(s.about) + '</span><span class="st" data-st="' + s.code + '">Not read yet</span></div>').join('');
+$('srcCards').innerHTML = srcCardsHTML();
 
 function render(){
+  $('tiles').innerHTML = TILES.map(([v,l,s,c],i) => '<div class="tile' + (i === 0 ? ' dark' : '') + '"><div class="small mute">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="small mute">' + esc(s) + '</div>' + cite(c) + '</div>').join('');
+  $('pods').innerHTML = PODS.map(([p,n,sl,load,w,c]) => '<tr><td><b>' + esc(p) + '</b></td><td>' + n + '</td><td style="white-space:nowrap">' + esc(sl) + '</td><td>' + (load === null ? '<span class="na small">' + esc(NA) + '</span>' : '<div class="meter" role="img" aria-label="about ' + load + '% loaded"><i style="width:' + load + '%"></i></div>') + '</td><td class="small">' + esc(w) + cite(c) + '</td></tr>').join('');
+  $('qual').innerHTML = QUAL.map(([t,c]) => '<li>' + txt(t) + cite(c) + '</li>').join('');
+  $('matrixHead').innerHTML = '<th>Theme</th>' + SOURCES.map(s => '<th>' + esc(NAME[s.code]) + '</th>').join('') + '<th>Coverage</th>';
+  $('matrix').innerHTML = THEMES.map(([t,m]) => '<tr><td>' + esc(t) + '</td>' + SOURCES.map(s => '<td><span class="dot' + (m[s.code] ? '' : ' off') + '" role="img" aria-label="' + esc(NAME[s.code]) + (m[s.code] ? ': mentioned' : ': not mentioned') + '"></span></td>').join('') + '<td><b>' + Object.keys(m).length + '</b> of 5</td></tr>').join('');
   $('risks').innerHTML = RISKS.map(([h,c],i) => {
     const parts = h.split('<b>Decision:</b>');
-    return '<div class="risk"><div class="rank" aria-hidden="true">' + (i+1) + '</div><div><p>' + parts[0] + '</p>' + (parts[1] ? '<span class="dec"><b>Decision:</b>' + parts[1] + '</span>' : '') + '<div style="margin-top:6px">' + cite(c) + '</div></div></div>';
+    return '<div class="risk"><div class="rank" aria-hidden="true">' + (i+1) + '</div><div><p>' + parts[0] + '</p>' + (parts[1] ? '<span class="dec"><b>Decision:</b>' + parts[1] + '</span>' : '') + cite(c) + '</div></div>';
   }).join('');
-  $('ok').innerHTML = OK.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
-  $('gaps').innerHTML = GAPS.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
-  $('tiles').innerHTML = TILES.map(([v,l,s,c]) => '<div class="tile"><div class="small mute">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="small mute">' + esc(s) + ' ' + cite(c) + '</div></div>').join('');
-  $('pods').innerHTML = PODS.map(([p,n,sl,load,w,c]) => '<tr><td><b>' + esc(p) + '</b></td><td>' + n + '</td><td style="white-space:nowrap">' + esc(sl) + '</td><td>' + (load === null ? '<span class="na small">' + esc(NA) + '</span>' : '<div class="meter" role="img" aria-label="about ' + load + '% loaded"><i style="width:' + load + '%"></i></div>') + '</td><td class="small">' + esc(w) + '</td><td>' + cite(c) + '</td></tr>').join('');
-  $('qual').innerHTML = QUAL.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
-  $('matrix').innerHTML = THEMES.map(([t,m]) => '<tr><td>' + esc(t) + '</td>' + ['ENG','RDM','SIG','STR','PIP'].map(k => '<td><span class="dot' + (m[k] ? '' : ' off') + '" role="img" aria-label="' + (m[k] ? 'mentioned' : 'not mentioned') + '"></span></td>').join('') + '<td><b>' + Object.keys(m).length + '</b> of 5</td></tr>').join('');
-  $('overall').innerHTML = OVERALL.map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<b>' + esc(v) + '</b>' : i === 6 ? cite(v) : txt(v)) + '</td>').join('') + '</tr>').join('');
-  $('seg').innerHTML = SOURCES.map(s => '<button type="button" aria-pressed="false" data-src="' + s.code + '">' + s.code + ' · ' + esc(s.file.replace('.md','').replace('RocketShip ','')) + '</button>').join('');
-  pick('ENG');
+  $('ok').innerHTML = OK.map(([t,c]) => '<li>' + txt(t) + cite(c) + '</li>').join('');
+  $('gaps').innerHTML = GAPS.map(([t,c]) => '<li>' + txt(t) + cite(c) + '</li>').join('');
+  $('overall').innerHTML = OVERALL.map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<b>' + esc(v) + '</b>' : i === 6 ? cite(v).replace(/^<span class="cite">Sources?: /, '<span class="cite" style="margin:0">') : txt(v)) + '</td>').join('') + '</tr>').join('');
+  $('seg').innerHTML = SOURCES.map(s => '<button type="button" aria-pressed="false" data-src="' + s.code + '">' + esc(NAME[s.code]) + '</button>').join('');
+  pick(SOURCES[0].code);
 }
 function pick(code){
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === code));
-  const s = SOURCES.find(x => x.code === code);
-  $('srcTitle').textContent = s.file + ' · ' + TABLES[code].length + ' line items';
-  $('srcRows').innerHTML = TABLES[code].map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<span class="id">' + esc(v) + '</span>' : (v === '' ? '<span class="mute">—</span>' : txt(v))) + '</td>').join('') + '</tr>').join('');
+  $('srcTitle').textContent = NAME[code] + ' · ' + TABLES[code].length + ' items';
+  $('srcRows').innerHTML = TABLES[code].map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<span class="id">Item ' + esc(v.split('-')[1]) + '</span>' : (v === '' ? '<span class="mute">—</span>' : txt(v))) + '</td>').join('') + '</tr>').join('');
 }
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.src); });
 
+// Summary labels say Show or Hide to match the fold's state.
+document.querySelectorAll('details.fold').forEach(d => d.addEventListener('toggle', () => {
+  const s = d.querySelector('summary').firstChild; s.textContent = s.textContent.replace(/^(Show|Hide)/, d.open ? 'Hide' : 'Show');
+}));
+
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const el = $(b.dataset.go); if (el.tagName === 'DETAILS') el.open = true;
+  el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+});
+
 let tt;
-function toast(msg, block){ const t = $('toast'); t.textContent = msg; t.className = 'toast' + (block ? ' block' : ''); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+
+let timers = [];
+function setNav(on){ document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.go !== 'sources') b.disabled = !on; }); }
 
 $('run').addEventListener('click', () => {
   const p = $('progress'); p.hidden = false; p.innerHTML = ''; $('run').disabled = true;
-  const steps = SOURCES.map(s => [s.code, 'Read ' + s.file + ' · ' + TABLES[s.code].length + ' line items']);
+  const steps = SOURCES.map(s => [s.code, 'Read ' + NAME[s.code] + ' · ' + TABLES[s.code].length + ' items']);
   steps.push(['', 'Joined the five tables by theme · ' + OVERALL.length + ' themes']);
-  steps.push(['', 'Drafted summary, dashboard and overall table']);
-  steps.forEach(([code, l], i) => setTimeout(() => {
+  steps.push(['', 'Drafted dashboard, summary, overall table and source tables']);
+  steps.forEach(([code, l], i) => timers.push(setTimeout(() => {
     p.insertAdjacentHTML('beforeend', '<li>' + esc(l) + '</li>');
-    if (code) { const el = document.querySelector('[data-st="' + code + '"]'); el.textContent = 'Read · ' + TABLES[code].length + ' line items'; }
+    if (code) document.querySelector('[data-st="' + code + '"]').textContent = 'Read · ' + TABLES[code].length + ' items';
     if (i === steps.length - 1) {
-      ran = true; render();
-      $('run').disabled = false; $('run').textContent = 'Run analysis again'; $('runHint').textContent = 'Last run: just now.';
-      $('review').disabled = false; $('pillText').textContent = 'Review the draft, then mark it reviewed to unlock internal sharing.';
-      setTimeout(() => go('summary'), 400);
+      render();
+      $('sources').hidden = true; $('report').hidden = false;
+      $('review').disabled = false; setNav(true);
+      $('pillText').textContent = 'Review the draft, then mark it as reviewed.';
+      window.scrollTo({top: 0});
     }
-  }, 280 * (i + 1)));
+  }, 280 * (i + 1))));
+});
+
+$('restart').addEventListener('click', () => {
+  timers.forEach(clearTimeout); timers = [];
+  $('report').hidden = true; $('sources').hidden = false;
+  $('progress').hidden = true; $('progress').innerHTML = '';
+  $('srcCards').innerHTML = srcCardsHTML();
+  $('run').disabled = false;
+  document.querySelectorAll('details.fold').forEach(d => d.open = false);
+  $('pill').textContent = 'Draft · pending PM review'; $('pill').classList.remove('ok');
+  $('pillText').textContent = 'Run the report to create a draft.';
+  $('review').disabled = true; $('share').disabled = true; $('share').classList.remove('primary');
+  setNav(false); $('toast').hidden = true;
+  window.scrollTo({top: 0});
 });
 
 $('review').addEventListener('click', () => {
-  $('pill').textContent = 'Draft · reviewed by PM'; $('pill').classList.add('ok');
-  $('pillText').textContent = 'Can be shared inside RocketShip. Still a draft.';
+  $('pill').textContent = 'Draft · reviewed'; $('pill').classList.add('ok');
+  $('pillText').textContent = 'Ready to send to the PM team for review. Still a draft.';
   $('review').disabled = true; $('share').disabled = false; $('share').classList.add('primary');
-  toast('Marked as reviewed. Internal sharing is unlocked.');
+  toast('Draft marked as reviewed. You can now send it to the PM team.');
 });
-$('share').addEventListener('click', () => toast('Draft shared with the RocketShip PM team (internal only).'));
-$('publish').addEventListener('click', () => toast('Blocked: Juno only creates drafts and never publishes outside RocketShip.', true));
+$('share').addEventListener('click', () => toast('Draft sent to the RocketShip PM team for review (internal only).'));
 
-renderNav();
 new MutationObserver(() => {
   for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
     let i = 0, q = c; while ((q = q.previousElementSibling)) i++;

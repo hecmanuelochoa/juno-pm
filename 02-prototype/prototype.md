@@ -15,20 +15,22 @@ Earlier versions:
 
 ## What it demonstrates
 
-**The flow it proves:** on the Sources screen, a PM clicks **Run analysis**. Juno then reads the five RocketShip source documents and builds one table per source, using shared columns (Theme, Priority, Account, Owner) so the tables can be joined. It joins them by theme into an overall table and drafts a ranked summary of the risks and decisions that most deserve attention. Every claim cites its source line, for example `[PIP-1]`. Nothing can be shared until a PM marks the draft reviewed.
+**The flow it proves:** on the Sources screen, a PM clicks **Run report**. Juno then reads the five RocketShip source documents and builds one table per source, using shared columns (Theme, Priority, Account, Owner) so the tables can be joined. It joins them by theme and drafts the risks and decisions that most deserve attention. Every claim names its source document in full, for example "Source: Sales Pipeline Snapshot (item 1)". Nothing goes to the PM team until the draft is marked as reviewed.
 
-After the run, the report opens on the Summary. The sidebar has four report views, matching the skill file's Format section:
+After the run, one page opens with the skill file's Format sections in this order:
 
-1. **Summary.** 4 ranked risks and decisions, 1 item on track, and the missing data, each with citations.
-2. **Dashboard.** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, a theme-by-source matrix, and qualitative signals.
-3. **Overall table.** 8 themes joined across all sources.
-4. **Source tables.** One table per document (9, 10, 8, 5 and 6 line items).
+1. **Dashboard (top).** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, qualitative signals, and a theme-by-source grid.
+2. **Summary (below).** 4 ranked risks and decisions, 1 item on track, and the missing data.
+3. **Show overall table.** Collapsed by default. 8 themes joined across all sources.
+4. **Show source tables.** Collapsed by default. One table per document (38 items). Item numbers match the citations.
+
+Top bar: **Restart** (back to the Sources screen to run the report again), **Mark draft as reviewed**, and **Send draft to PM team for review**, which unlocks only after the draft is marked as reviewed. The sidebar jumps to each section.
 
 **Guardrails from the skill file:**
-- Uses only the five allowed sources, and every claim is cited.
+- Uses only the five allowed sources, and every claim cites its source document by its full name.
 - Missing values show as `[no info available]`, for example the Acme Corp deal value and the owners of Q4 items. Juno doesn't fill them in.
 - Conflicting sources are flagged, not resolved: two reps gave Acme Corp different answers on TikTok.
-- Draft only. "Share with PM team (internal)" unlocks only after "Mark as reviewed by PM". "Publish externally" is always blocked.
+- Draft only. There is no way to publish or share outside RocketShip. The draft goes only to the internal PM team, and only after review.
 
 ## Debrief
 
