@@ -4,18 +4,20 @@
 
 ## Prototype link
 
-**Juno low-fi prototype** (plain HTML, opens in any browser):
-https://hecmanuelochoa.github.io/juno-pm/02-prototype/prototype.html
+**Juno AI PM prototype** (HTML mock-up, opens in any browser):
+https://hecmanuelochoa.github.io/juno-pm/02-prototype/juno-prototype.html
 
-Source: [`prototype.html`](prototype.html). It follows the skill file in [`01-prompting/skill-file.md`](../01-prompting/skill-file.md) and uses only the five documents in [`Source documents`](Source%20documents).
+Source: [`juno-prototype.html`](juno-prototype.html). It follows the skill file in [`01-prompting/skill-file.md`](../01-prompting/skill-file.md) and uses only the five documents in [`Source documents_context files`](Source%20documents_context%20files).
 
-An earlier, higher-fidelity version is kept as [`juno-prototype.dc.html`](juno-prototype.dc.html) (runs only inside the Claude Design viewer).
+Earlier versions:
+- Low-fi wireframe of the same flow: [`prototype.html`](prototype.html) (https://hecmanuelochoa.github.io/juno-pm/02-prototype/prototype.html)
+- First concept, a feedback review console: [`juno-prototype.dc.html`](juno-prototype.dc.html) (runs only inside the Claude Design viewer)
 
 ## What it demonstrates
 
-**The flow it proves:** a PM clicks **Run analysis**. Juno then reads the five RocketShip source documents and builds one table per source, using shared columns (Theme, Priority, Account, Owner) so the tables can be joined. It joins them by theme into an overall table and drafts a ranked summary of the risks and decisions that most deserve attention. Every claim cites its source line, for example `[PIP-1]`. Nothing can be shared until a PM marks the draft reviewed.
+**The flow it proves:** on the Sources screen, a PM clicks **Run analysis**. Juno then reads the five RocketShip source documents and builds one table per source, using shared columns (Theme, Priority, Account, Owner) so the tables can be joined. It joins them by theme into an overall table and drafts a ranked summary of the risks and decisions that most deserve attention. Every claim cites its source line, for example `[PIP-1]`. Nothing can be shared until a PM marks the draft reviewed.
 
-The report has four tabs, matching the skill file's Format section:
+After the run, the report opens on the Summary. The sidebar has four report views, matching the skill file's Format section:
 
 1. **Summary.** 4 ranked risks and decisions, 1 item on track, and the missing data, each with citations.
 2. **Dashboard.** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, a theme-by-source matrix, and qualitative signals.
