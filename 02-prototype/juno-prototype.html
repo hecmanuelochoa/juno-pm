@@ -18,7 +18,8 @@ LAYOUT: dark sidebar, action bar on top, one report column: dashboard, summary, 
 --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#f1ede7);
 --mute:light-dark(#5b564f,#b3aca3);--rule:light-dark(#d3cec6,#3a3530);--soft:light-dark(#f3f1ed,#2a2622);
 --brick:light-dark(#b3301a,#ff7a5c);--brickbg:light-dark(#f6e3de,#3a201a);--side:#171513;--sideink:#e7e4df;
---ok:light-dark(#2f5d46,#8fd1ad);--okbg:light-dark(#e2eee7,#1d2f25)}
+--ok:light-dark(#2f5d46,#8fd1ad);--okbg:light-dark(#e2eee7,#1d2f25);
+--orange:light-dark(#c2410c,#ff9a5c);--orangedk:light-dark(#9a3412,#ffb685);--orangebg:light-dark(#fdeee4,#3a2417)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,7 +33,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outlin
 .brand{padding:0 10px}.brand b{display:block;font-size:26px;letter-spacing:-.02em}.brand span{font-size:13px;color:#b9b2a8}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:6px;color:#cfc8be;font-size:14.5px}
-.nav button:hover:not([disabled]){background:#2b2723;color:#fff}
+.nav button:not([disabled]){color:#f1ede7;border-left:3px solid transparent}
+.nav button:hover:not([disabled]){background:#2b2723;color:#fff;border-left-color:#ff9a5c}
 .nav button[disabled]{opacity:.4;cursor:not-allowed}
 .sidefoot{margin-top:auto;border-top:1px solid #34302b;padding:14px 10px 0;font-size:12.5px;color:#b9b2a8;line-height:1.5}
 .sidefoot b{color:#fff;display:block;margin-bottom:2px}
@@ -40,8 +42,11 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outlin
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--brickbg);color:var(--brick);white-space:nowrap}
 .pill.ok{background:var(--okbg);color:var(--ok)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.btn{min-height:44px;padding:9px 16px;border-radius:7px;border:1px solid var(--rule);background:var(--panel);font-weight:500}
+.btn{min-height:44px;padding:9px 16px;border-radius:7px;border:1px solid var(--orange);background:var(--orangebg);color:var(--orangedk);font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover:not([disabled]){background:var(--panel);border-color:var(--orangedk)}
 .btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.btn.primary:hover:not([disabled]){background:var(--orangedk);border-color:var(--orangedk);color:#fff}
+.btn[disabled]{background:var(--soft);color:var(--mute);border-color:var(--rule)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 h1{font-size:clamp(26px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -82,14 +87,27 @@ tr:last-child td{border-bottom:0}
 .matrix th:not(:first-child),.matrix td:not(:first-child){text-align:center}
 .matrix th{min-width:96px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.seg button{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);font-size:13.5px}
+.seg button{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--orange);background:var(--orangebg);color:var(--orangedk);font-size:13.5px;font-weight:500}
+.seg button:hover{background:var(--panel)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 details.fold{background:var(--panel);border:1px solid var(--rule);border-radius:10px}
-details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 20px;font-weight:600;font-size:16px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 20px;font-weight:600;font-size:16px;background:var(--orange);color:#fff;border-radius:9px;transition:background .15s}
+details.fold>summary:hover{background:var(--orangedk)}
+details.fold[open]>summary{border-radius:9px 9px 0 0}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px;transition:transform .2s}
 details.fold[open]>summary::after{transform:rotate(-135deg)}
-details.fold>summary .mute{font-weight:400;font-size:13px;margin-left:auto;margin-right:10px}
+details.fold>summary .mute{font-weight:400;font-size:13px;margin-left:auto;margin-right:10px;color:#fff;opacity:.9}
+.sectitle{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:700;color:var(--orange);margin:6px 0 0}
+.modal{position:fixed;inset:0;background:rgba(20,18,16,.55);display:grid;place-items:center;padding:16px;z-index:6}
+.dlg{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg label{display:block;font-weight:600;margin:0 0 8px}
+.dlg input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:9px 12px;border:1px solid var(--mute);border-radius:7px;background:var(--panel);color:var(--ink)}
+.dlg input:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.err{color:var(--brick);font-size:13px;margin:6px 0 0}
+.mail{position:relative;overflow:hidden;border:1px solid var(--rule);border-radius:8px;padding:16px;background:var(--soft);margin-top:12px}
+.mail .wm{position:absolute;inset:-40%;display:flex;flex-wrap:wrap;gap:28px 40px;align-content:center;justify-content:center;transform:rotate(-24deg);pointer-events:none}
+.mail .wm span{font-size:22px;font-weight:700;color:var(--orange);opacity:.22;white-space:nowrap}
 details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--panel);padding:12px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:5}
 .progress{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
@@ -107,7 +125,7 @@ details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
     <nav class="nav" aria-label="Jump to" id="nav">
       <button type="button" data-go="sources">Sources</button>
       <button type="button" data-go="dashboard" disabled>Dashboard</button>
-      <button type="button" data-go="summary" disabled>Summary</button>
+      <button type="button" data-go="summaryTitle" disabled>Summary</button>
       <button type="button" data-go="foldOverall" disabled>Overall table</button>
       <button type="button" data-go="foldSources" disabled>Source tables</button>
     </nav>
@@ -142,7 +160,7 @@ details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
     <div id="report" hidden class="block fade">
 
       <section id="dashboard" class="block">
-        <div><p class="eyebrow">Draft dashboard</p><h1>Trust work is full; the slack sits where the AI ask lands</h1></div>
+        <div><h2 class="sectitle">Product Snapshot Dashboard</h2><p class="eyebrow" style="margin-top:6px">Draft dashboard</p><h1>Trust work is full; the slack sits where the AI ask lands</h1></div>
         <div class="tiles" id="tiles"></div>
         <div class="hero">
           <div class="panel">
@@ -159,6 +177,7 @@ details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
         </div>
       </section>
 
+      <h2 class="sectitle" id="summaryTitle" style="margin-top:12px">Priorities and Key Insights</h2>
       <section id="summary" class="hero">
         <div class="panel">
           <p class="eyebrow">Draft summary</p>
@@ -191,6 +210,35 @@ details.fold .inner{padding:4px 20px 20px;border-top:1px solid var(--rule)}
 
     <p class="sample">Prototype. Every figure comes from the five RocketShip source documents in the juno-pm repo.</p>
   </main>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <form id="sendForm" novalidate>
+      <h2 id="dlgTitle" style="margin-bottom:12px">Send draft for review</h2>
+      <label for="email">Enter the email address to send a draft of this report for review</label>
+      <input id="email" type="email" multiple autocomplete="email" placeholder="name@rocketship.com" required>
+      <p class="small mute" style="margin:6px 0 0">RocketShip addresses only. Separate several addresses with commas.</p>
+      <p class="err" id="emailErr" hidden></p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn" id="cancelSend">Cancel</button>
+        <button type="submit" class="btn primary">Send draft</button>
+      </div>
+    </form>
+    <div id="sentView" hidden>
+      <h2 style="margin-bottom:6px">What recipients receive</h2>
+      <p class="small mute" style="margin:0" id="sentTo"></p>
+      <div class="mail" aria-label="Email preview with a Draft for review watermark">
+        <div class="wm" aria-hidden="true"><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span><span>Draft for review</span></div>
+        <p class="small mute" style="margin:0 0 4px">Subject: Draft for review · RocketShip Product Snapshot</p>
+        <p style="margin:0 0 8px"><b>Draft for review.</b> Juno drafted this report from five RocketShip documents. Please review it before it is shared further.</p>
+        <p class="small" style="margin:0 0 4px"><b style="color:var(--orange)">Product Snapshot Dashboard</b> · $170k ARR on flagged accounts · 45 days to the Pearson Co renewal</p>
+        <p class="small" style="margin:0"><b style="color:var(--orange)">Priorities and Key Insights</b> · Pearson Co renewal at risk · walk back promises to Acme Corp · export reliability and Initech · scope the AI story</p>
+        <p class="small mute" style="margin:8px 0 0">Attached: full draft report, watermarked “Draft for review” on every page.</p>
+      </div>
+      <p class="small mute" style="margin:10px 0 0">Prototype: no email is actually sent.</p>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn primary" id="doneSend">Done</button></div>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -389,6 +437,7 @@ $('run').addEventListener('click', () => {
 });
 
 $('restart').addEventListener('click', () => {
+  $('modal').hidden = true;
   timers.forEach(clearTimeout); timers = [];
   $('report').hidden = true; $('sources').hidden = false;
   $('progress').hidden = true; $('progress').innerHTML = '';
@@ -408,7 +457,26 @@ $('review').addEventListener('click', () => {
   $('review').disabled = true; $('share').disabled = false; $('share').classList.add('primary');
   toast('Draft marked as reviewed. You can now send it to the PM team.');
 });
-$('share').addEventListener('click', () => toast('Draft sent to the RocketShip PM team for review (internal only).'));
+function openSend(){
+  $('sendForm').hidden = false; $('sentView').hidden = true; $('emailErr').hidden = true; $('email').value = '';
+  $('modal').hidden = false; $('email').focus();
+}
+function closeSend(){ $('modal').hidden = true; $('share').focus(); }
+$('share').addEventListener('click', openSend);
+$('cancelSend').addEventListener('click', closeSend);
+$('doneSend').addEventListener('click', closeSend);
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeSend(); });
+$('modal').addEventListener('keydown', e => { if (e.key === 'Escape') closeSend(); });
+$('sendForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const list = $('email').value.split(',').map(x => x.trim()).filter(Boolean);
+  const bad = list.filter(a => !/^[^\s@]+@rocketship\.com$/i.test(a));
+  const err = $('emailErr');
+  if (!list.length) { err.textContent = 'Enter at least one email address.'; err.hidden = false; return; }
+  if (bad.length) { err.textContent = 'Juno only sends drafts inside RocketShip. Use a @rocketship.com address: ' + bad.join(', '); err.hidden = false; return; }
+  $('sentTo').textContent = 'Sent to ' + list.join(', ') + '.';
+  $('sendForm').hidden = true; $('sentView').hidden = false; $('doneSend').focus();
+});
 
 new MutationObserver(() => {
   for (const c of document.querySelectorAll('.stack td:not([data-l])')) {

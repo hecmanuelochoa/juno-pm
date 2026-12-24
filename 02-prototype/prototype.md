@@ -19,12 +19,12 @@ Earlier versions:
 
 After the run, one page opens with the skill file's Format sections in this order:
 
-1. **Dashboard (top).** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, qualitative signals, and a theme-by-source grid.
-2. **Summary (below).** 4 ranked risks and decisions, 1 item on track, and the missing data.
+1. **Product Snapshot Dashboard (top).** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, qualitative signals, and a theme-by-source grid.
+2. **Priorities and Key Insights (below).** 4 ranked risks and decisions, 1 item on track, and the missing data.
 3. **Show overall table.** Collapsed by default. 8 themes joined across all sources.
 4. **Show source tables.** Collapsed by default. One table per document (38 items). Item numbers match the citations.
 
-Top bar: **Restart** (back to the Sources screen to run the report again), **Mark draft as reviewed**, and **Send draft to PM team for review**, which unlocks only after the draft is marked as reviewed. The sidebar jumps to each section.
+Top bar: **Restart** (back to the Sources screen to run the report again), **Mark draft as reviewed**, and **Send draft to PM team for review**, which unlocks only after the draft is marked as reviewed. It asks for RocketShip email addresses and shows what recipients get: the draft, watermarked "Draft for review". (Prototype: no email is actually sent.) The sidebar jumps to each section.
 
 **Guardrails from the skill file:**
 - Uses only the five allowed sources, and every claim cites its source document by its full name.
