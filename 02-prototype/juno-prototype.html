@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juno AI PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: a calm internal operations console; precise, ruled, nothing decorative.
+IDEA: a planning office's briefing binder: one ruled report, a verdict in the margin.
+PICTURE: the ranked risk list and the ruled tables are the picture; the app itself.
+COLOUR and TYPE: stone ground, black ink, white panels, one brick accent for risk; Schibsted Grotesk.
+LAYOUT: dark sidebar, review bar on top, one content column; stacks on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#f1ede7);
+--mute:light-dark(#5b564f,#b3aca3);--rule:light-dark(#d3cec6,#3a3530);--soft:light-dark(#f3f1ed,#2a2622);
+--brick:light-dark(#b3301a,#ff7a5c);--brickbg:light-dark(#f6e3de,#3a201a);--side:#171513;--sideink:#e7e4df;
+--ok:light-dark(#2f5d46,#8fd1ad);--okbg:light-dark(#e2eee7,#1d2f25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 220px;background:var(--side);color:var(--sideink);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
+.main{flex:999 1 600px;padding:22px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:18px}
+.brand{padding:0 10px}.brand b{display:block;font-size:26px;letter-spacing:-.02em}.brand span{font-size:13px;color:#b9b2a8}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px 12px;border-radius:6px;color:#cfc8be;font-size:14.5px}
+.nav button[aria-current=page]{background:#2b2723;color:#fff;font-weight:600}
+.nav button[disabled]{opacity:.4;cursor:not-allowed}
+.nav .n{font-size:12px;color:#9c958b}
+.sidefoot{margin-top:auto;border-top:1px solid #34302b;padding:14px 10px 0;font-size:12.5px;color:#b9b2a8;line-height:1.5}
+.sidefoot b{color:#fff;display:block;margin-bottom:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--brickbg);color:var(--brick);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn{min-height:44px;padding:9px 16px;border-radius:7px;border:1px solid var(--rule);background:var(--panel);font-weight:500}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:15px;margin:22px 0 8px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.cite{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cite b{font-weight:600;color:var(--ink)}
+.na{font-style:italic;color:var(--brick)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;padding:10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+.id{font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--soft);white-space:nowrap}
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.src{border:1px solid var(--rule);border-radius:8px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.src .code{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--brick)}
+.src .st{font-size:12.5px;color:var(--mute);margin-top:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.risk{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
+.risk:first-of-type{border-top:0;padding-top:4px}
+.rank{width:40px;height:40px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-weight:700}
+.risk p{margin:0 0 6px}
+.dec{display:block;margin-top:6px;padding:8px 12px;border-radius:6px;background:var(--soft);font-size:14px}
+.margin{display:flex;flex-direction:column;gap:14px}
+.verdict{border-left:0;background:var(--ink);color:var(--panel);border-radius:10px;padding:18px}
+.verdict .big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.list li{font-size:14px;line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.tile .v{font-size:clamp(30px,3.4vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:4px 0}
+.meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;min-width:90px}.meter i{display:block;height:100%;background:var(--brick)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.dot.off{background:transparent;border:1px solid var(--rule)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.seg button{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--panel);padding:12px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:5}
+.toast.block{background:var(--brick);color:#fff}
+.progress{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.progress li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:8px}
+.sample{font-size:12.5px;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.fade{animation:f .35s ease-out}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Juno</b><span>AI PM · RocketShip</span></div>
+    <nav class="nav" aria-label="Main" id="nav"></nav>
+    <div class="sidefoot"><b>Draft mode</b>Juno writes drafts from five RocketShip documents. A PM reviews every draft. Nothing leaves RocketShip.</div>
+  </aside>
+
+  <main class="main">
+    <div class="bar" id="topbar">
+      <div class="row"><span class="pill" id="pill">Draft · pending PM review</span><span class="small mute" id="pillText">Run the analysis to create a draft report.</span></div>
+      <div class="row">
+        <button class="btn" id="review" disabled>Mark as reviewed</button>
+        <button class="btn" id="share" disabled>Share with PM team</button>
+        <button class="btn" id="publish">Publish externally</button>
+      </div>
+    </div>
+
+    <!-- SOURCES -->
+    <section data-view="sources" class="fade">
+      <div class="panel">
+        <h1>Customer and product insights</h1>
+        <p class="mute" style="max-width:68ch;margin:8px 0 0">Juno reads only these five RocketShip documents, turns each into a table, joins the tables by theme, and drafts the risks and decisions that most deserve a PM’s attention. Every claim cites its source line.</p>
+        <div class="srcgrid" id="srcCards"></div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn primary" id="run">Run analysis</button>
+          <span class="small mute" id="runHint">Takes a few seconds. Creates a draft only.</span>
+        </div>
+        <ul class="progress" id="progress" hidden></ul>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section data-view="summary" hidden class="fade">
+      <div class="hero">
+        <div class="panel">
+          <p class="small mute" style="margin:0 0 4px">Draft summary</p>
+          <h1 style="margin-bottom:14px">Pearson Co’s renewal and Acme Corp’s promises need a decision first</h1>
+          <div id="risks"></div>
+        </div>
+        <div class="margin">
+          <div class="verdict">
+            <div class="small" style="opacity:.75">ARR on flagged accounts</div>
+            <div class="big">$170k</div>
+            <div class="small" style="opacity:.85;margin-top:6px">Pearson Co $50k renewal in 45 days, at risk. Initech $120k, expansion pending. <span style="opacity:.75">[PIP-1, PIP-6]</span></div>
+          </div>
+          <div class="panel"><h2>On track</h2><ul class="list" id="ok"></ul></div>
+          <div class="panel"><h2>Missing data</h2><p class="small mute" style="margin:0 0 10px">Left as <span class="na">[no info available]</span>. Juno doesn’t fill these in.</p><ul class="list" id="gaps"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section data-view="dashboard" hidden class="fade">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div><p class="small mute" style="margin:0 0 4px">Draft dashboard</p><h1>Trust work is full; the slack sits where the AI ask lands</h1></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="hero">
+          <div class="panel">
+            <h2>Engineering capacity</h2>
+            <p class="small mute" style="margin:0 0 6px">Load is 100% minus each pod’s stated slack. 18 engineers across 4 pods.</p>
+            <div class="scroll"><table class="stack"><thead><tr><th>Pod</th><th>Eng.</th><th>Slack</th><th>Load</th><th>Committed to</th><th></th></tr></thead><tbody id="pods"></tbody></table></div>
+          </div>
+          <div class="panel"><h2>Qualitative signals</h2><ul class="list" id="qual" style="margin-top:10px"></ul></div>
+        </div>
+        <div class="panel">
+          <h2>Where each theme shows up</h2>
+          <p class="small mute" style="margin:0 0 6px">How the five source tables relate. A theme raised in more sources is better supported.</p>
+          <div class="scroll"><table><thead><tr><th>Theme</th><th>ENG</th><th>RDM</th><th>SIG</th><th>STR</th><th>PIP</th><th>Coverage</th></tr></thead><tbody id="matrix"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERALL -->
+    <section data-view="overall" hidden class="fade">
+      <div class="panel">
+        <p class="small mute" style="margin:0 0 4px">Draft overall table</p>
+        <h1 style="margin-bottom:6px">Eight themes, joined across all five sources</h1>
+        <p class="mute small" style="margin:0 0 12px">Every data point behind the summary.</p>
+        <div class="scroll"><table class="stack"><thead><tr><th>Theme</th><th>Priority</th><th>Accounts and revenue</th><th>What the sources say</th><th>Owner / capacity</th><th>Status</th><th>Sources</th></tr></thead><tbody id="overall"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- SOURCE TABLES -->
+    <section data-view="tables" hidden class="fade">
+      <div class="panel">
+        <p class="small mute" style="margin:0 0 4px">Draft source tables</p>
+        <h1 style="margin-bottom:6px">One table per document</h1>
+        <p class="mute small" style="margin:0">Shared columns (Theme, Priority, Account, Owner) let rows join across sources.</p>
+        <div class="seg" id="seg" role="group" aria-label="Pick a source"></div>
+        <h3 id="srcTitle"></h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Theme</th><th>Data point</th><th>Priority</th><th>Account</th><th>Owner / pod</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <p class="sample">Prototype. Every figure comes from the five RocketShip source documents in the juno-pm repo.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const NA = '[no info available]';
+const SOURCES = [
+  {code:'ENG', file:'Engineering Capacity Note.md', about:'What each of the four engineering pods can take on this quarter (from the VP Engineering).'},
+  {code:'RDM', file:'Product Quarterly Roadmap.md', about:'Q3 committed work, uncommitted expectations, and Q4 plans with priorities and owners.'},
+  {code:'SIG', file:'Raw Signals.md', about:'Five raw inputs: a user interview, a support ticket, a CEO email, sales call notes and a Slack thread.'},
+  {code:'STR', file:'RocketShip Product Strategy One-Pager.md', about:'Strategy, four pillars, the P0–P3 priority framework and key metrics.'},
+  {code:'PIP', file:'Sales Pipeline Snapshot.md', about:'Flagged accounts: at-risk renewals, blocked deals, unclear deals and expansions.'}
+];
+
+// One table per source. Shared columns: theme, priority, account, owner.
+const TABLES = {
+  ENG: [
+    ['ENG-1','Capacity','Platform & Infra has 6 engineers, almost entirely consumed by the legacy reporting API.','',NA,'Platform & Infra'],
+    ['ENG-2','Reporting export','CSV export service throws 500s on anything over 50MB; enterprise export volume is climbing. Moving export to an async worker queue this quarter; the reporting table must be sharded before it takes more load.','',NA,'Platform & Infra'],
+    ['ENG-3','AI feature','Until sharding ships, no feature that adds read or write volume to the reporting database, including AI summarization or AI-generated reports.','',NA,'Platform & Infra'],
+    ['ENG-4','SSO (Okta)','Security & Compliance (3 engineers) is fully allocated to SAML/SSO for Okta, the Acme Corp blocker. Compliance calls it non-negotiable P0.','P0','Acme Corp','Security & Compliance'],
+    ['ENG-5','Admin permissions','Security & Compliance has no bandwidth this quarter to review new permission models or anything touching authentication, including AI feature access.','',NA,'Security & Compliance'],
+    ['ENG-6','Capacity','Data Pipeline (4 engineers) has roughly 30% slack, mostly because two roadmap items slipped to Q4. Marcus is on parental leave through the end of the month.','',NA,'Data Pipeline'],
+    ['ENG-7','Unscoped commitment','A rep told Acme Corp we have "real-time Slack notifications" for pipeline failures. We do not; nobody scoped it.','','Acme Corp','Data Pipeline'],
+    ['ENG-8','Capacity','App & Frontend (5 engineers) has roughly 35% slack after the dashboard visual refresh shipped early. Most AI prototypes get built here.','',NA,'App & Frontend'],
+    ['ENG-9','Unscoped commitment','The CEO mentioned an "AI-powered dashboard" in a press interview two weeks ago, before anything was scoped. A reporter has followed up.','',NA,'App & Frontend']
+  ],
+  RDM: [
+    ['RDM-1','SSO (Okta)','Q3 committed: SAML/SSO for Okta. Pillar: Enterprise-Readiness by Default. Target Oct 1, hard deadline tied to Acme Corp.','P0','Acme Corp','Security & Compliance'],
+    ['RDM-2','Reporting export','Q3 committed: export migration phase 1 (async worker queue), end of Q3. Does not unblock new AI load on the reporting table yet.','P0',NA,'Platform & Infra'],
+    ['RDM-3','AI feature','Q3: "AI story" prototype for the end-of-Q3 board meeting. Pillar unmapped, unscheduled. Product learned of the press mention after the fact.','Unscheduled',NA,'App & Frontend'],
+    ['RDM-4','UI polish','Dashboard visual refresh shipped early in Q3.','P3',NA,'App & Frontend'],
+    ['RDM-5','Unscoped commitment','"Real-time Slack notifications" for pipeline failures: not committed, no pod has scoped it or has capacity. Listed only so it is visible.','Unassigned','Acme Corp','Unclear, possibly nobody'],
+    ['RDM-6','Reporting export','Q4 planned: reporting table sharding (phase 2). Unblocks any AI feature that reads or writes the reporting database.','P0',NA,NA],
+    ['RDM-7','Admin permissions','Q4 planned: admin panel permissions overhaul, a direct response to the Pearson Co "Error 403" incident.','P1','Pearson Co',NA],
+    ['RDM-8','Backlog','Q4 planned: data lineage visualization and webhook connector, both slipped from Q3.','P2',NA,'Data Pipeline'],
+    ['RDM-9','UI polish','Dark mode: backlog, repeatedly requested, never above P3.','P3',NA,NA],
+    ['RDM-10','Backlog','Refresh onboarding email templates: a hallway request from Marketing, not evaluated.','P3',NA,NA]
+  ],
+  SIG: [
+    ['SIG-1','Reporting export','User interview (Sarah, Data Analyst): "Export to CSV" spins about 5 minutes, then crashes with no error. She has lost hours and takes screenshots instead.','',NA,''],
+    ['SIG-2','UI polish','Same interview: the new blue navigation bar is too bright; she would like dark mode.','',NA,''],
+    ['SIG-3','Admin permissions','Support ticket (Mike Ross, admin): "Error 403: Permissions Denied" when adding a seat, 20 minutes before a board meeting. Threatens to cancel; pays $50k a year.','','Pearson Co',''],
+    ['SIG-4','Billing','Same ticket: cannot find last month\u2019s invoice.','','Pearson Co',''],
+    ['SIG-5','AI feature','CEO email: a competitor launched a "Magic Button". Wants an AI story for Q3 and a prototype "by Friday"; what it does is undefined.','',NA,'CEO'],
+    ['SIG-6','SSO (Okta)','Sales call notes (Jessica L.): Acme Corp cannot sign without SAML/SSO for Okta; the deal is dead if it misses Oct 1. They want to switch from Salesforce for speed.','','Acme Corp',''],
+    ['SIG-7','Unscoped commitment','Same call: Acme asked about a TikTok integration; the rep said "maybe".','','Acme Corp',''],
+    ['SIG-8','Reporting export','Slack #backend-monitoring (dev_dave): legacy reporting API is redlining, 500 errors above 50MB. No new AI summarization on this database until the table is sharded.','',NA,'Platform & Infra']
+  ],
+  STR: [
+    ['STR-1','Strategy','Goal: become the default enterprise platform for trusted, governed and scalable data operations.','',NA,''],
+    ['STR-2','Priority framework','P0 covers reliability failures, permission errors and access gaps, and issues that block onboarding, renewals or mission-critical workflows.','P0',NA,''],
+    ['STR-3','Priority framework','P1 is enterprise time-to-value and adoption; P2 is platform leverage and scale; P3 is UI polish and nice-to-haves.','P1–P3',NA,''],
+    ['STR-4','AI feature','Guiding principle: RocketShip does not win by shipping the most features; it wins by making enterprise data trustworthy, governable and scalable.','',NA,''],
+    ['STR-5','Metrics','Key metrics: time-to-first value, retention and expansion, reliability incidents, cost to serve, support tickets, audit readiness. Targets: ' + NA + '.','',NA,'']
+  ],
+  PIP: [
+    ['PIP-1','Admin permissions','Pearson Co: enterprise, $50k ARR, renewal in 45 days, flagged at-risk after the Error 403 and the missing invoice. Admin threatened to cancel.','','Pearson Co','Sales'],
+    ['PIP-2','SSO (Okta)','Acme Corp: prospect replacing Salesforce for this use case. Deal is dead if SSO via Okta does not ship by Oct 1. Deal value: ' + NA + '.','','Acme Corp','Sales'],
+    ['PIP-3','Unscoped commitment','Rep notes: "Mentioned we have real-time Slack alerts... might have oversold this." Engineering confirms it does not exist. Must be walked back before signing.','','Acme Corp','Sales'],
+    ['PIP-4','Unscoped commitment','A different rep told Acme a TikTok integration is "coming"; product has never discussed it.','','Acme Corp','Sales'],
+    ['PIP-5','Pipeline health','Globex Industries: in pipeline over two months; no named blocker, close date or champion. Deal value: ' + NA + '.','','Globex Industries','Sales'],
+    ['PIP-6','Reporting export','Initech: existing customer, $120k ARR, evaluating expansion to 3 more teams. Expansion depends on reporting reliability at higher volume; they asked about export limits after hearing from a Pearson Co contact.','','Initech','Sales']
+  ]
+};
+
+const OVERALL = [
+  ['Reporting export reliability','P0','Initech ($120k ARR) expansion depends on it; expansion value ' + NA,'CSV export crashes for users; 500 errors above 50MB; volume climbing','Platform & Infra, 6 engineers, almost fully consumed','Phase 1 end of Q3; sharding Q4 (owner ' + NA + ')','ENG-1, ENG-2, RDM-2, RDM-6, SIG-1, SIG-8, PIP-6'],
+  ['Admin permissions (Error 403)','P0 by the strategy framework; roadmap lists P1','Pearson Co, $50k ARR, renewal in 45 days, at-risk','Admin cannot add seats; threatened to cancel','Security & Compliance has no bandwidth for permission work this quarter; Q4 owner ' + NA,'Q4 planned, not committed','SIG-3, PIP-1, RDM-7, STR-2, ENG-5'],
+  ['Unscoped commitments','Not on roadmap','Acme Corp (deal value ' + NA + ')','Reps promised Slack alerts (does not exist) and TikTok ("maybe" vs. "coming"); CEO told press about an "AI-powered dashboard"','No pod has scoped any of them','Not planned','ENG-7, ENG-9, RDM-5, SIG-7, PIP-3, PIP-4'],
+  ['AI feature ("AI story")','Unscheduled, pillar unmapped','Revenue tied to it: ' + NA,'CEO wants a "magical" prototype; function undefined','App & Frontend has about 35% slack; cannot add load to the reporting database until sharding (Q4)','Prototype due at end-of-Q3 board meeting','SIG-5, RDM-3, ENG-3, ENG-8, ENG-9, STR-4'],
+  ['SSO for Okta','P0','Acme Corp (deal value ' + NA + ')','Hard compliance requirement; deal dies without it by Oct 1','Security & Compliance, 3 engineers, fully allocated','Committed, target Oct 1','ENG-4, RDM-1, SIG-6, PIP-2'],
+  ['Billing (invoice access)','Priority: ' + NA,'Pearson Co','Admin cannot find last month\u2019s invoice','Owner: ' + NA,'Not on roadmap','SIG-4, PIP-1'],
+  ['Pipeline health','Priority: ' + NA,'Globex Industries (value ' + NA + ')','Over two months, no blocker, close date or champion','Sales','Unclear','PIP-5'],
+  ['UI polish','P3','None named','Bright navigation bar; dark mode requested repeatedly','Dashboard refresh shipped; dark mode owner ' + NA,'Backlog','SIG-2, RDM-4, RDM-9, STR-3']
+];
+
+const RISKS = [
+  ['<b>Pearson Co renewal is at risk.</b> $50k ARR renews in 45 days and the admin threatened to cancel over "Error 403". The strategy framework puts permission errors and renewal blockers at P0, but the roadmap lists the permissions overhaul as P1 for Q4, with no owner, and Security & Compliance has no bandwidth this quarter. <b>Decision:</b> raise the fix to P0 or agree an interim workaround before the renewal.','SIG-3, PIP-1, STR-2, RDM-7, ENG-5'],
+  ['<b>Walk back what reps promised Acme Corp before signing.</b> Reps described real-time Slack alerts that do not exist, and gave Acme two different answers on TikTok ("maybe" and "coming"). <b>Decision:</b> who corrects this with Acme, and in writing?','ENG-7, RDM-5, SIG-7, PIP-3, PIP-4'],
+  ['<b>Reporting export reliability puts Initech\u2019s expansion at risk.</b> Initech ($120k ARR) ties expanding to 3 more teams to export reliability, and already heard that large exports fail. Phase 1 lands end of Q3, but sharding (the real fix) is Q4 with no owner listed.','ENG-2, RDM-2, RDM-6, SIG-1, SIG-8, PIP-6'],
+  ['<b>The CEO\u2019s AI story has no defined function, pillar or schedule, and it is already public.</b> It cannot add load to the reporting database until sharding ships, so AI summaries of reporting data are out this quarter. <b>Decision:</b> scope a prototype that App & Frontend can build without touching the reporting database, and agree what to tell the reporter.','SIG-5, RDM-3, ENG-3, ENG-8, ENG-9, STR-4']
+];
+const OK = [
+  ['SSO for Okta is committed as P0 for Oct 1 and fully staffed by Security & Compliance (3 engineers). That protects the Acme Corp deal.','ENG-4, RDM-1, SIG-6, PIP-2']
+];
+const GAPS = [
+  ['Acme Corp deal value, and Globex Industries deal value and close date.','PIP-2, PIP-5'],
+  ['Owners for Q4 sharding, the permissions overhaul and dark mode.','RDM-6, RDM-7, RDM-9'],
+  ['Pearson Co\u2019s missing invoice is not on the roadmap, and no owner or priority is recorded.','SIG-4, PIP-1'],
+  ['Exact load for Platform & Infra and Security & Compliance ("almost entirely consumed", "fully allocated"; no percentages).','ENG-1, ENG-4'],
+  ['Targets for the strategy\u2019s key metrics.','STR-5']
+];
+
+const TILES = [
+  ['$170k','ARR on flagged accounts','Pearson Co $50k (at-risk renewal) + Initech $120k (expansion pending)','PIP-1, PIP-6'],
+  ['45 days','Until Pearson Co renewal','Blocked by Error 403','PIP-1'],
+  ['3','Unscoped promises made outside product','Slack alerts, TikTok, "AI-powered dashboard" press mention','ENG-7, ENG-9, PIP-4'],
+  ['3','P0 items on the roadmap','SSO (Oct 1), export phase 1 (end Q3), sharding (Q4)','RDM-1, RDM-2, RDM-6'],
+];
+const PODS = [
+  ['Platform & Infra',6,'Almost none',null,'Legacy reporting API, export migration','ENG-1'],
+  ['Security & Compliance',3,'None',100,'SAML/SSO for Okta (P0)','ENG-4'],
+  ['Data Pipeline',4,'~30%',70,'Two items slipped to Q4; Marcus on leave','ENG-6'],
+  ['App & Frontend',5,'~35%',65,'Dashboard refresh shipped; AI prototypes','ENG-8']
+];
+const THEMES = [
+  ['Reporting export',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['SSO (Okta)',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['Unscoped commitment',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['Admin permissions',{ENG:1,RDM:1,SIG:1,STR:1,PIP:1}],
+  ['AI feature',{ENG:1,RDM:1,SIG:1,STR:1}],
+  ['UI polish',{RDM:1,SIG:1,STR:1}],
+  ['Billing',{SIG:1,PIP:1}],
+  ['Pipeline health',{PIP:1}]
+];
+const QUAL = [
+  ['Customer tone is escalating: an all-caps "URGENT" ticket and a cancellation threat from a paying enterprise admin.','SIG-3'],
+  ['Engineering is learning about commitments after the fact (Slack alerts from call notes; the AI dashboard from the press).','ENG-7, ENG-9'],
+  ['Problems are spreading between customers: Initech heard about failing exports from a Pearson Co contact.','PIP-6'],
+  ['Two reps gave Acme Corp different answers on TikTok ("maybe" vs. "yes, that\u2019s coming"). The sources conflict, so Juno flags it instead of picking one.','SIG-7, PIP-4']
+];
+
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt = s => esc(s).split(esc(NA)).join('<span class="na">' + esc(NA) + '</span>');
+const cite = c => '<span class="cite">[' + esc(c) + ']</span>';
+const $ = id => document.getElementById(id);
+const VIEWS = [['sources','Sources',''],['summary','Summary',''],['dashboard','Dashboard',''],['overall','Overall table',''],['tables','Source tables','']];
+let ran = false, view = 'sources';
+
+function renderNav(){
+  $('nav').innerHTML = VIEWS.map(([k,l]) => {
+    const n = k === 'sources' ? '5' : k === 'tables' ? '38' : k === 'overall' ? '8' : '';
+    return '<button type="button" data-v="' + k + '"' + (view === k ? ' aria-current="page"' : '') + (!ran && k !== 'sources' ? ' disabled' : '') + '>' + l + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  }).join('');
+}
+function go(k){
+  view = k; renderNav();
+  document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== k);
+  window.scrollTo({top:0});
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) go(b.dataset.v); });
+
+$('srcCards').innerHTML = SOURCES.map(s => '<div class="src"><span class="code">' + s.code + '</span><b>' + esc(s.file.replace('.md','')) + '</b><span class="small mute">' + esc(s.about) + '</span><span class="st" data-st="' + s.code + '">Not read yet</span></div>').join('');
+
+function render(){
+  $('risks').innerHTML = RISKS.map(([h,c],i) => {
+    const parts = h.split('<b>Decision:</b>');
+    return '<div class="risk"><div class="rank" aria-hidden="true">' + (i+1) + '</div><div><p>' + parts[0] + '</p>' + (parts[1] ? '<span class="dec"><b>Decision:</b>' + parts[1] + '</span>' : '') + '<div style="margin-top:6px">' + cite(c) + '</div></div></div>';
+  }).join('');
+  $('ok').innerHTML = OK.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('gaps').innerHTML = GAPS.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('tiles').innerHTML = TILES.map(([v,l,s,c]) => '<div class="tile"><div class="small mute">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="small mute">' + esc(s) + ' ' + cite(c) + '</div></div>').join('');
+  $('pods').innerHTML = PODS.map(([p,n,sl,load,w,c]) => '<tr><td><b>' + esc(p) + '</b></td><td>' + n + '</td><td style="white-space:nowrap">' + esc(sl) + '</td><td>' + (load === null ? '<span class="na small">' + esc(NA) + '</span>' : '<div class="meter" role="img" aria-label="about ' + load + '% loaded"><i style="width:' + load + '%"></i></div>') + '</td><td class="small">' + esc(w) + '</td><td>' + cite(c) + '</td></tr>').join('');
+  $('qual').innerHTML = QUAL.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('matrix').innerHTML = THEMES.map(([t,m]) => '<tr><td>' + esc(t) + '</td>' + ['ENG','RDM','SIG','STR','PIP'].map(k => '<td><span class="dot' + (m[k] ? '' : ' off') + '" role="img" aria-label="' + (m[k] ? 'mentioned' : 'not mentioned') + '"></span></td>').join('') + '<td><b>' + Object.keys(m).length + '</b> of 5</td></tr>').join('');
+  $('overall').innerHTML = OVERALL.map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<b>' + esc(v) + '</b>' : i === 6 ? cite(v) : txt(v)) + '</td>').join('') + '</tr>').join('');
+  $('seg').innerHTML = SOURCES.map(s => '<button type="button" aria-pressed="false" data-src="' + s.code + '">' + s.code + ' · ' + esc(s.file.replace('.md','').replace('RocketShip ','')) + '</button>').join('');
+  pick('ENG');
+}
+function pick(code){
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === code));
+  const s = SOURCES.find(x => x.code === code);
+  $('srcTitle').textContent = s.file + ' · ' + TABLES[code].length + ' line items';
+  $('srcRows').innerHTML = TABLES[code].map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<span class="id">' + esc(v) + '</span>' : (v === '' ? '<span class="mute">—</span>' : txt(v))) + '</td>').join('') + '</tr>').join('');
+}
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.src); });
+
+let tt;
+function toast(msg, block){ const t = $('toast'); t.textContent = msg; t.className = 'toast' + (block ? ' block' : ''); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+
+$('run').addEventListener('click', () => {
+  const p = $('progress'); p.hidden = false; p.innerHTML = ''; $('run').disabled = true;
+  const steps = SOURCES.map(s => [s.code, 'Read ' + s.file + ' · ' + TABLES[s.code].length + ' line items']);
+  steps.push(['', 'Joined the five tables by theme · ' + OVERALL.length + ' themes']);
+  steps.push(['', 'Drafted summary, dashboard and overall table']);
+  steps.forEach(([code, l], i) => setTimeout(() => {
+    p.insertAdjacentHTML('beforeend', '<li>' + esc(l) + '</li>');
+    if (code) { const el = document.querySelector('[data-st="' + code + '"]'); el.textContent = 'Read · ' + TABLES[code].length + ' line items'; }
+    if (i === steps.length - 1) {
+      ran = true; render();
+      $('run').disabled = false; $('run').textContent = 'Run analysis again'; $('runHint').textContent = 'Last run: just now.';
+      $('review').disabled = false; $('pillText').textContent = 'Review the draft, then mark it reviewed to unlock internal sharing.';
+      setTimeout(() => go('summary'), 400);
+    }
+  }, 280 * (i + 1)));
+});
+
+$('review').addEventListener('click', () => {
+  $('pill').textContent = 'Draft · reviewed by PM'; $('pill').classList.add('ok');
+  $('pillText').textContent = 'Can be shared inside RocketShip. Still a draft.';
+  $('review').disabled = true; $('share').disabled = false; $('share').classList.add('primary');
+  toast('Marked as reviewed. Internal sharing is unlocked.');
+});
+$('share').addEventListener('click', () => toast('Draft shared with the RocketShip PM team (internal only).'));
+$('publish').addEventListener('click', () => toast('Blocked: Juno only creates drafts and never publishes outside RocketShip.', true));
+
+renderNav();
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, q = c; while ((q = q.previousElementSibling)) i++;
+    const h = c.closest('table').tHead; c.dataset.l = h && h.rows[0].cells[i] ? h.rows[0].cells[i].textContent : '';
+  }
+}).observe(document.body, {childList:true, subtree:true});
+}
+</script>
+</body>
+</html>
