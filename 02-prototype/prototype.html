@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juno low-fi prototype</title>
+<style>
+/* Low-fidelity wireframe: grey boxes, system font, real copy from the source documents, no polish. */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#efefef;color:#1f1f1f;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.box{background:#fff;border:1px solid #b5b5b5;padding:16px;margin-bottom:14px}
+.ph{background:#e2e2e2;border:1px dashed #8f8f8f;color:#444;padding:24px;text-align:center}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:0 0 8px}.muted{color:#555;font-size:13px}
+button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #666;background:#ddd;color:#111;cursor:pointer}
+button:focus-visible{outline:3px solid #222;outline-offset:2px}
+button.primary{background:#3d3d3d;color:#fff;border-color:#3d3d3d}
+button[disabled]{opacity:.55;cursor:not-allowed}
+button[aria-selected=true],button[aria-pressed=true]{background:#3d3d3d;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.tag{display:inline-block;border:1px solid #888;background:#f4f4f4;padding:1px 6px;font-size:12px;white-space:nowrap}
+.draft{background:#dcdcdc;border:2px dashed #555;font-weight:700;padding:2px 8px;font-size:12px;letter-spacing:.03em}
+.cite{font-size:12px;color:#444;white-space:nowrap}
+.na{font-style:italic;color:#666}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #b5b5b5;padding:7px 8px;text-align:left;vertical-align:top;font-size:13.5px}
+th{background:#e2e2e2;font-weight:600}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tile{border:1px solid #b5b5b5;background:#f7f7f7;padding:12px}
+.tile .v{font-size:26px;font-weight:700;line-height:1.2}
+.bar{height:14px;background:#e2e2e2;border:1px solid #aaa}.bar>i{display:block;height:100%;background:#7a7a7a}
+.notice{border:2px solid #555;background:#f1f1f1;padding:10px 12px;margin-bottom:14px}
+ol.sum li,ul.sum li{margin-bottom:8px}
+.steps li{margin:2px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #b5b5b5}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="box">
+    <div class="row between">
+      <div>
+        <h1>Juno · AI PM insights (draft)</h1>
+        <p class="muted" style="margin:0">RocketShip internal. Juno only creates drafts for a human PM to review. Nothing is shared outside RocketShip.</p>
+      </div>
+      <span class="draft">LOW-FI PROTOTYPE</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: SOURCES -->
+  <div class="box">
+    <h2>1. Source documents</h2>
+    <p class="muted">Juno can only use these five documents. Every claim in the report cites one of them.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Code</th><th>Document</th><th>What it covers</th></tr></thead>
+      <tbody id="srcList"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:12px">
+      <button id="run" class="primary">Run analysis</button>
+      <span id="runHint" class="muted">Reads all five documents and builds the draft report.</span>
+    </div>
+    <ul id="progress" class="steps muted" hidden></ul>
+  </div>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <!-- STEP 2: REPORT -->
+  <div id="report" hidden>
+    <div class="box">
+      <div class="row between">
+        <div class="row"><span class="draft" id="statusTag">DRAFT · PENDING PM REVIEW</span><span class="muted" id="statusText">Review the draft, then mark it reviewed to unlock internal sharing.</span></div>
+        <div class="row">
+          <button id="review">Mark as reviewed by PM</button>
+          <button id="share" disabled>Share with PM team (internal)</button>
+          <button id="publish">Publish externally</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="row" role="tablist" aria-label="Report sections" id="tabs"></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <section class="box" data-panel="summary">
+      <h2>Draft summary: risks and decisions</h2>
+      <p class="muted">Ranked by Juno. Each bullet cites its sources. A PM must review before anyone else sees this.</p>
+      <h3>Risks and decisions that most deserve attention</h3>
+      <ol class="sum" id="sumRisks"></ol>
+      <h3>On track</h3>
+      <ul class="sum" id="sumOk"></ul>
+      <h3>Missing data (not filled in by Juno)</h3>
+      <ul class="sum" id="sumGaps"></ul>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="box" data-panel="dashboard" hidden>
+      <h2>Draft dashboard</h2>
+      <div class="grid4" id="tiles"></div>
+      <h3>Engineering capacity by pod</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Pod</th><th>Engineers</th><th>Slack</th><th style="width:30%">Load</th><th>Committed to</th><th>Source</th></tr></thead><tbody id="pods"></tbody></table></div>
+      <h3>Which sources mention each theme</h3>
+      <p class="muted">This shows how the five source tables relate. A theme raised in more sources is better supported.</p>
+      <div class="scroll"><table><thead><tr><th>Theme</th><th>ENG</th><th>RDM</th><th>SIG</th><th>STR</th><th>PIP</th><th>Sources</th></tr></thead><tbody id="matrix"></tbody></table></div>
+      <h3>Qualitative signals</h3>
+      <ul class="sum" id="qual"></ul>
+    </section>
+
+    <!-- OVERALL TABLE -->
+    <section class="box" data-panel="overall" hidden>
+      <h2>Draft overall table</h2>
+      <p class="muted">Every data point used in the summary, joined across sources by theme.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Theme</th><th>Priority</th><th>Accounts and revenue</th><th>What the sources say</th><th>Owner / capacity</th><th>Status</th><th>Sources</th></tr></thead><tbody id="overall"></tbody></table></div>
+    </section>
+
+    <!-- PER-SOURCE TABLES -->
+    <section class="box" data-panel="sources" hidden>
+      <h2>Draft table for each source</h2>
+      <p class="muted">Every table uses the same columns (Theme, Priority, Account, Owner), so rows can be joined across sources.</p>
+      <div class="row" id="srcTabs" role="group" aria-label="Pick a source"></div>
+      <h3 id="srcTitle"></h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Theme</th><th>Data point</th><th>Priority</th><th>Account</th><th>Owner / pod</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+    </section>
+  </div>
+
+  <div id="empty" class="ph">The draft report appears here after you click “Run analysis”.</div>
+
+</div>
+
+<script>
+{
+const NA = '[no info available]';
+const SOURCES = [
+  {code:'ENG', file:'Engineering Capacity Note.md', about:'What each of the four engineering pods can take on this quarter (from the VP Engineering).'},
+  {code:'RDM', file:'Product Quarterly Roadmap.md', about:'Q3 committed work, uncommitted expectations, and Q4 plans with priorities and owners.'},
+  {code:'SIG', file:'Raw Signals.md', about:'Five raw inputs: a user interview, a support ticket, a CEO email, sales call notes and a Slack thread.'},
+  {code:'STR', file:'RocketShip Product Strategy One-Pager.md', about:'Strategy, four pillars, the P0–P3 priority framework and key metrics.'},
+  {code:'PIP', file:'Sales Pipeline Snapshot.md', about:'Flagged accounts: at-risk renewals, blocked deals, unclear deals and expansions.'}
+];
+
+// One table per source. Shared columns: theme, priority, account, owner.
+const TABLES = {
+  ENG: [
+    ['ENG-1','Capacity','Platform & Infra has 6 engineers, almost entirely consumed by the legacy reporting API.','',NA,'Platform & Infra'],
+    ['ENG-2','Reporting export','CSV export service throws 500s on anything over 50MB; enterprise export volume is climbing. Moving export to an async worker queue this quarter; the reporting table must be sharded before it takes more load.','',NA,'Platform & Infra'],
+    ['ENG-3','AI feature','Until sharding ships, no feature that adds read or write volume to the reporting database, including AI summarization or AI-generated reports.','',NA,'Platform & Infra'],
+    ['ENG-4','SSO (Okta)','Security & Compliance (3 engineers) is fully allocated to SAML/SSO for Okta, the Acme Corp blocker. Compliance calls it non-negotiable P0.','P0','Acme Corp','Security & Compliance'],
+    ['ENG-5','Admin permissions','Security & Compliance has no bandwidth this quarter to review new permission models or anything touching authentication, including AI feature access.','',NA,'Security & Compliance'],
+    ['ENG-6','Capacity','Data Pipeline (4 engineers) has roughly 30% slack, mostly because two roadmap items slipped to Q4. Marcus is on parental leave through the end of the month.','',NA,'Data Pipeline'],
+    ['ENG-7','Unscoped commitment','A rep told Acme Corp we have "real-time Slack notifications" for pipeline failures. We do not; nobody scoped it.','','Acme Corp','Data Pipeline'],
+    ['ENG-8','Capacity','App & Frontend (5 engineers) has roughly 35% slack after the dashboard visual refresh shipped early. Most AI prototypes get built here.','',NA,'App & Frontend'],
+    ['ENG-9','Unscoped commitment','The CEO mentioned an "AI-powered dashboard" in a press interview two weeks ago, before anything was scoped. A reporter has followed up.','',NA,'App & Frontend']
+  ],
+  RDM: [
+    ['RDM-1','SSO (Okta)','Q3 committed: SAML/SSO for Okta. Pillar: Enterprise-Readiness by Default. Target Oct 1, hard deadline tied to Acme Corp.','P0','Acme Corp','Security & Compliance'],
+    ['RDM-2','Reporting export','Q3 committed: export migration phase 1 (async worker queue), end of Q3. Does not unblock new AI load on the reporting table yet.','P0',NA,'Platform & Infra'],
+    ['RDM-3','AI feature','Q3: "AI story" prototype for the end-of-Q3 board meeting. Pillar unmapped, unscheduled. Product learned of the press mention after the fact.','Unscheduled',NA,'App & Frontend'],
+    ['RDM-4','UI polish','Dashboard visual refresh shipped early in Q3.','P3',NA,'App & Frontend'],
+    ['RDM-5','Unscoped commitment','"Real-time Slack notifications" for pipeline failures: not committed, no pod has scoped it or has capacity. Listed only so it is visible.','Unassigned','Acme Corp','Unclear, possibly nobody'],
+    ['RDM-6','Reporting export','Q4 planned: reporting table sharding (phase 2). Unblocks any AI feature that reads or writes the reporting database.','P0',NA,NA],
+    ['RDM-7','Admin permissions','Q4 planned: admin panel permissions overhaul, a direct response to the Pearson Co "Error 403" incident.','P1','Pearson Co',NA],
+    ['RDM-8','Backlog','Q4 planned: data lineage visualization and webhook connector, both slipped from Q3.','P2',NA,'Data Pipeline'],
+    ['RDM-9','UI polish','Dark mode: backlog, repeatedly requested, never above P3.','P3',NA,NA],
+    ['RDM-10','Backlog','Refresh onboarding email templates: a hallway request from Marketing, not evaluated.','P3',NA,NA]
+  ],
+  SIG: [
+    ['SIG-1','Reporting export','User interview (Sarah, Data Analyst): "Export to CSV" spins about 5 minutes, then crashes with no error. She has lost hours and takes screenshots instead.','',NA,''],
+    ['SIG-2','UI polish','Same interview: the new blue navigation bar is too bright; she would like dark mode.','',NA,''],
+    ['SIG-3','Admin permissions','Support ticket (Mike Ross, admin): "Error 403: Permissions Denied" when adding a seat, 20 minutes before a board meeting. Threatens to cancel; pays $50k a year.','','Pearson Co',''],
+    ['SIG-4','Billing','Same ticket: cannot find last month\u2019s invoice.','','Pearson Co',''],
+    ['SIG-5','AI feature','CEO email: a competitor launched a "Magic Button". Wants an AI story for Q3 and a prototype "by Friday"; what it does is undefined.','',NA,'CEO'],
+    ['SIG-6','SSO (Okta)','Sales call notes (Jessica L.): Acme Corp cannot sign without SAML/SSO for Okta; the deal is dead if it misses Oct 1. They want to switch from Salesforce for speed.','','Acme Corp',''],
+    ['SIG-7','Unscoped commitment','Same call: Acme asked about a TikTok integration; the rep said "maybe".','','Acme Corp',''],
+    ['SIG-8','Reporting export','Slack #backend-monitoring (dev_dave): legacy reporting API is redlining, 500 errors above 50MB. No new AI summarization on this database until the table is sharded.','',NA,'Platform & Infra']
+  ],
+  STR: [
+    ['STR-1','Strategy','Goal: become the default enterprise platform for trusted, governed and scalable data operations.','',NA,''],
+    ['STR-2','Priority framework','P0 covers reliability failures, permission errors and access gaps, and issues that block onboarding, renewals or mission-critical workflows.','P0',NA,''],
+    ['STR-3','Priority framework','P1 is enterprise time-to-value and adoption; P2 is platform leverage and scale; P3 is UI polish and nice-to-haves.','P1–P3',NA,''],
+    ['STR-4','AI feature','Guiding principle: RocketShip does not win by shipping the most features; it wins by making enterprise data trustworthy, governable and scalable.','',NA,''],
+    ['STR-5','Metrics','Key metrics: time-to-first value, retention and expansion, reliability incidents, cost to serve, support tickets, audit readiness. Targets: ' + NA + '.','',NA,'']
+  ],
+  PIP: [
+    ['PIP-1','Admin permissions','Pearson Co: enterprise, $50k ARR, renewal in 45 days, flagged at-risk after the Error 403 and the missing invoice. Admin threatened to cancel.','','Pearson Co','Sales'],
+    ['PIP-2','SSO (Okta)','Acme Corp: prospect replacing Salesforce for this use case. Deal is dead if SSO via Okta does not ship by Oct 1. Deal value: ' + NA + '.','','Acme Corp','Sales'],
+    ['PIP-3','Unscoped commitment','Rep notes: "Mentioned we have real-time Slack alerts... might have oversold this." Engineering confirms it does not exist. Must be walked back before signing.','','Acme Corp','Sales'],
+    ['PIP-4','Unscoped commitment','A different rep told Acme a TikTok integration is "coming"; product has never discussed it.','','Acme Corp','Sales'],
+    ['PIP-5','Pipeline health','Globex Industries: in pipeline over two months; no named blocker, close date or champion. Deal value: ' + NA + '.','','Globex Industries','Sales'],
+    ['PIP-6','Reporting export','Initech: existing customer, $120k ARR, evaluating expansion to 3 more teams. Expansion depends on reporting reliability at higher volume; they asked about export limits after hearing from a Pearson Co contact.','','Initech','Sales']
+  ]
+};
+
+const OVERALL = [
+  ['Reporting export reliability','P0','Initech ($120k ARR) expansion depends on it; expansion value ' + NA,'CSV export crashes for users; 500 errors above 50MB; volume climbing','Platform & Infra, 6 engineers, almost fully consumed','Phase 1 end of Q3; sharding Q4 (owner ' + NA + ')','ENG-1, ENG-2, RDM-2, RDM-6, SIG-1, SIG-8, PIP-6'],
+  ['Admin permissions (Error 403)','P0 by the strategy framework; roadmap lists P1','Pearson Co, $50k ARR, renewal in 45 days, at-risk','Admin cannot add seats; threatened to cancel','Security & Compliance has no bandwidth for permission work this quarter; Q4 owner ' + NA,'Q4 planned, not committed','SIG-3, PIP-1, RDM-7, STR-2, ENG-5'],
+  ['Unscoped commitments','Not on roadmap','Acme Corp (deal value ' + NA + ')','Reps promised Slack alerts (does not exist) and TikTok ("maybe" vs. "coming"); CEO told press about an "AI-powered dashboard"','No pod has scoped any of them','Not planned','ENG-7, ENG-9, RDM-5, SIG-7, PIP-3, PIP-4'],
+  ['AI feature ("AI story")','Unscheduled, pillar unmapped','Revenue tied to it: ' + NA,'CEO wants a "magical" prototype; function undefined','App & Frontend has about 35% slack; cannot add load to the reporting database until sharding (Q4)','Prototype due at end-of-Q3 board meeting','SIG-5, RDM-3, ENG-3, ENG-8, ENG-9, STR-4'],
+  ['SSO for Okta','P0','Acme Corp (deal value ' + NA + ')','Hard compliance requirement; deal dies without it by Oct 1','Security & Compliance, 3 engineers, fully allocated','Committed, target Oct 1','ENG-4, RDM-1, SIG-6, PIP-2'],
+  ['Billing (invoice access)','Priority: ' + NA,'Pearson Co','Admin cannot find last month\u2019s invoice','Owner: ' + NA,'Not on roadmap','SIG-4, PIP-1'],
+  ['Pipeline health','Priority: ' + NA,'Globex Industries (value ' + NA + ')','Over two months, no blocker, close date or champion','Sales','Unclear','PIP-5'],
+  ['UI polish','P3','None named','Bright navigation bar; dark mode requested repeatedly','Dashboard refresh shipped; dark mode owner ' + NA,'Backlog','SIG-2, RDM-4, RDM-9, STR-3']
+];
+
+const RISKS = [
+  ['<b>Pearson Co renewal is at risk.</b> $50k ARR renews in 45 days and the admin threatened to cancel over "Error 403". The strategy framework puts permission errors and renewal blockers at P0, but the roadmap lists the permissions overhaul as P1 for Q4, with no owner, and Security & Compliance has no bandwidth this quarter. <b>Decision:</b> raise the fix to P0 or agree an interim workaround before the renewal.','SIG-3, PIP-1, STR-2, RDM-7, ENG-5'],
+  ['<b>Walk back what reps promised Acme Corp before signing.</b> Reps described real-time Slack alerts that do not exist, and gave Acme two different answers on TikTok ("maybe" and "coming"). <b>Decision:</b> who corrects this with Acme, and in writing?','ENG-7, RDM-5, SIG-7, PIP-3, PIP-4'],
+  ['<b>Reporting export reliability puts Initech\u2019s expansion at risk.</b> Initech ($120k ARR) ties expanding to 3 more teams to export reliability, and already heard that large exports fail. Phase 1 lands end of Q3, but sharding (the real fix) is Q4 with no owner listed.','ENG-2, RDM-2, RDM-6, SIG-1, SIG-8, PIP-6'],
+  ['<b>The CEO\u2019s AI story has no defined function, pillar or schedule, and it is already public.</b> It cannot add load to the reporting database until sharding ships, so AI summaries of reporting data are out this quarter. <b>Decision:</b> scope a prototype that App & Frontend can build without touching the reporting database, and agree what to tell the reporter.','SIG-5, RDM-3, ENG-3, ENG-8, ENG-9, STR-4']
+];
+const OK = [
+  ['SSO for Okta is committed as P0 for Oct 1 and fully staffed by Security & Compliance (3 engineers). That protects the Acme Corp deal.','ENG-4, RDM-1, SIG-6, PIP-2']
+];
+const GAPS = [
+  ['Acme Corp deal value, and Globex Industries deal value and close date.','PIP-2, PIP-5'],
+  ['Owners for Q4 sharding, the permissions overhaul and dark mode.','RDM-6, RDM-7, RDM-9'],
+  ['Pearson Co\u2019s missing invoice is not on the roadmap, and no owner or priority is recorded.','SIG-4, PIP-1'],
+  ['Exact load for Platform & Infra and Security & Compliance ("almost entirely consumed", "fully allocated"; no percentages).','ENG-1, ENG-4'],
+  ['Targets for the strategy\u2019s key metrics.','STR-5']
+];
+
+const TILES = [
+  ['$170k','ARR on flagged accounts','Pearson Co $50k (at-risk renewal) + Initech $120k (expansion pending)','PIP-1, PIP-6'],
+  ['45 days','Until Pearson Co renewal','Blocked by Error 403','PIP-1'],
+  ['3','Unscoped promises made outside product','Slack alerts, TikTok, "AI-powered dashboard" press mention','ENG-7, ENG-9, PIP-4'],
+  ['3','P0 items on the roadmap','SSO (Oct 1), export phase 1 (end Q3), sharding (Q4)','RDM-1, RDM-2, RDM-6'],
+];
+const PODS = [
+  ['Platform & Infra',6,'Almost none (no % given)',null,'Legacy reporting API, export migration','ENG-1'],
+  ['Security & Compliance',3,'None',100,'SAML/SSO for Okta (P0)','ENG-4'],
+  ['Data Pipeline',4,'~30%',70,'Two items slipped to Q4; Marcus on leave','ENG-6'],
+  ['App & Frontend',5,'~35%',65,'Dashboard refresh shipped; AI prototypes','ENG-8']
+];
+const THEMES = [
+  ['Reporting export',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['SSO (Okta)',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['Unscoped commitment',{ENG:1,RDM:1,SIG:1,PIP:1}],
+  ['Admin permissions',{ENG:1,RDM:1,SIG:1,STR:1,PIP:1}],
+  ['AI feature',{ENG:1,RDM:1,SIG:1,STR:1}],
+  ['UI polish',{RDM:1,SIG:1,STR:1}],
+  ['Billing',{SIG:1,PIP:1}],
+  ['Pipeline health',{PIP:1}]
+];
+const QUAL = [
+  ['Customer tone is escalating: an all-caps "URGENT" ticket and a cancellation threat from a paying enterprise admin.','SIG-3'],
+  ['Engineering is learning about commitments after the fact (Slack alerts from call notes; the AI dashboard from the press).','ENG-7, ENG-9'],
+  ['Problems are spreading between customers: Initech heard about failing exports from a Pearson Co contact.','PIP-6'],
+  ['Two reps gave Acme Corp different answers on TikTok ("maybe" vs. "yes, that\u2019s coming"). The sources conflict, so Juno flags it instead of picking one.','SIG-7, PIP-4']
+];
+
+// The data above is fixed copy written by hand from the source docs; esc() still guards anything rendered as text.
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt = s => esc(s).split(esc(NA)).join('<span class="na">' + esc(NA) + '</span>');
+const cite = c => '<span class="cite">[' + esc(c) + ']</span>';
+const $ = id => document.getElementById(id);
+
+$('srcList').innerHTML = SOURCES.map(s => '<tr><td><span class="tag">' + s.code + '</span></td><td>' + esc(s.file) + '</td><td>' + esc(s.about) + '</td></tr>').join('');
+
+function renderReport(){
+  $('sumRisks').innerHTML = RISKS.map(([h,c]) => '<li>' + h.split(NA).join('<span class="na">' + NA + '</span>') + ' ' + cite(c) + '</li>').join('');
+  $('sumOk').innerHTML = OK.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('sumGaps').innerHTML = GAPS.map(([t,c]) => '<li><span class="na">' + esc(NA) + ':</span> ' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('tiles').innerHTML = TILES.map(([v,l,s,c]) => '<div class="tile"><div class="muted">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="muted">' + esc(s) + ' ' + cite(c) + '</div></div>').join('');
+  $('pods').innerHTML = PODS.map(([p,n,sl,load,w,c]) => '<tr><td>' + esc(p) + '</td><td>' + n + '</td><td>' + esc(sl) + '</td><td>' + (load === null ? '<span class="na">' + esc(NA) + '</span>' : '<div class="bar" role="img" aria-label="' + esc(p) + ' about ' + load + '% loaded"><i style="width:' + load + '%"></i></div>') + '</td><td>' + esc(w) + '</td><td>' + cite(c) + '</td></tr>').join('') +
+    '<tr><td><b>Total</b></td><td><b>18</b></td><td colspan="4" class="muted">Load = 100% minus stated slack. Platform & Infra gives no percentage.</td></tr>';
+  $('matrix').innerHTML = THEMES.map(([t,m]) => '<tr><td>' + esc(t) + '</td>' + ['ENG','RDM','SIG','STR','PIP'].map(k => '<td>' + (m[k] ? 'X' : '') + '</td>').join('') + '<td>' + Object.keys(m).length + ' of 5</td></tr>').join('');
+  $('qual').innerHTML = QUAL.map(([t,c]) => '<li>' + txt(t) + ' ' + cite(c) + '</li>').join('');
+  $('overall').innerHTML = OVERALL.map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 6 ? cite(v) : txt(v)) + '</td>').join('') + '</tr>').join('');
+  $('srcTabs').innerHTML = SOURCES.map(s => '<button type="button" aria-pressed="false" data-src="' + s.code + '">' + s.code + ' · ' + esc(s.file.replace('.md','')) + '</button>').join('');
+  pickSource('ENG');
+}
+
+function pickSource(code){
+  document.querySelectorAll('#srcTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === code));
+  const s = SOURCES.find(x => x.code === code);
+  $('srcTitle').textContent = s.file + ' · ' + TABLES[code].length + ' line items';
+  $('srcRows').innerHTML = TABLES[code].map(r => '<tr>' + r.map((v,i) => '<td>' + (i === 0 ? '<span class="tag">' + esc(v) + '</span>' : (v === '' ? '<span class="muted">—</span>' : txt(v))) + '</td>').join('') + '</tr>').join('');
+}
+
+const PANELS = [['summary','Summary'],['dashboard','Dashboard'],['overall','Overall table'],['sources','Source tables']];
+$('tabs').innerHTML = PANELS.map(([k,l],i) => '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-tab="' + k + '">' + l + '</button>').join('');
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
+});
+$('srcTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSource(b.dataset.src); });
+
+function notify(msg){ const n = $('notice'); n.textContent = msg; n.hidden = false; }
+
+$('run').addEventListener('click', () => {
+  const p = $('progress'); p.hidden = false; $('run').disabled = true;
+  const lines = SOURCES.map(s => 'Read ' + s.file + ': ' + TABLES[s.code].length + ' line items');
+  lines.push('Joined the five tables by theme: ' + OVERALL.length + ' themes');
+  lines.push('Wrote draft summary, dashboard and overall table');
+  p.innerHTML = '';
+  lines.forEach((l, i) => setTimeout(() => {
+    p.insertAdjacentHTML('beforeend', '<li>' + esc(l) + '</li>');
+    if (i === lines.length - 1) {
+      renderReport();
+      $('report').hidden = false; $('empty').hidden = true;
+      $('run').disabled = false; $('run').textContent = 'Run analysis again';
+      $('runHint').textContent = 'Last run: just now.';
+    }
+  }, 250 * (i + 1)));
+});
+
+$('review').addEventListener('click', () => {
+  $('statusTag').textContent = 'DRAFT · REVIEWED BY PM';
+  $('statusText').textContent = 'A PM has reviewed this draft. It can now be shared inside RocketShip.';
+  $('review').disabled = true; $('share').disabled = false;
+  notify('Marked as reviewed. Internal sharing is now unlocked.');
+});
+$('share').addEventListener('click', () => notify('Draft shared with the RocketShip PM team (internal only). It is still a draft.'));
+$('publish').addEventListener('click', () => notify('Blocked: Juno only creates drafts and never publishes or shares outside RocketShip.'));
+
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, q = c; while ((q = q.previousElementSibling)) i++;
+    const h = c.closest('table').tHead; c.dataset.l = h && h.rows[0].cells[i] ? h.rows[0].cells[i].textContent : '';
+  }
+}).observe(document.body, {childList:true, subtree:true});
+}
+</script>
+</body>
+</html>

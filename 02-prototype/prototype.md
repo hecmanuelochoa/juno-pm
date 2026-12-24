@@ -4,29 +4,29 @@
 
 ## Prototype link
 
-**Juno AI PM Prototype**, a feedback review console built as a Claude Design artifact:
-https://claude.ai/artifact/Xq9ouVk5wrp9pm3uop1TDF
+**Juno low-fi prototype** (plain HTML, opens in any browser):
+https://hecmanuelochoa.github.io/juno-pm/02-prototype/prototype.html
 
-The prototype's source is saved next to this file as [`juno-prototype.dc.html`](juno-prototype.dc.html). It runs inside the Claude Design viewer, not as a standalone page.
+Source: [`prototype.html`](prototype.html). It follows the skill file in [`01-prompting/skill-file.md`](../01-prompting/skill-file.md) and uses only the five documents in [`Source documents`](Source%20documents).
+
+An earlier, higher-fidelity version is kept as [`juno-prototype.dc.html`](juno-prototype.dc.html) (runs only inside the Claude Design viewer).
 
 ## What it demonstrates
 
-**The flow it proves:** Juno pulls customer feedback from three sources, groups it into categorized line items that each trace back to their sources, and a PM reviews each one before anything is shared.
+**The flow it proves:** a PM clicks **Run analysis**. Juno then reads the five RocketShip source documents and builds one table per source, using shared columns (Theme, Priority, Account, Owner) so the tables can be joined. It joins them by theme into an overall table and drafts a ranked summary of the risks and decisions that most deserve attention. Every claim cites its source line, for example `[PIP-1]`. Nothing can be shared until a PM marks the draft reviewed.
 
-The prototype is RocketShip's internal console for Juno, running on sample data. It has four views:
+The report has four tabs, matching the skill file's Format section:
 
-1. **Feedback line items.** 8 categorized items (Billing, Integrations, Onboarding, Performance, Reporting, Usability, Praise). Each one shows its mentions, sentiment, customer, ARR at stake, a draft insight, a suggested action, and the exact tickets, threads and CRM records it came from. The PM approves or rejects each item, and a progress bar tracks the review.
-2. **Insights dashboard.** KPIs, mentions by category with period-over-period change, mentions by source, the sentiment mix, the trends Juno flagged, and a data-gaps panel.
-3. **Draft presentation.** 4 draft slides (title, trends, recommended actions, data gaps). The actions slide fills only from line items a PM approved.
-4. **Connected sources.** Customer feedback comes from JIRA support tickets, Slack resolution threads and Salesforce CRM notes. Product docs and market research add context but are never counted as feedback.
+1. **Summary.** 4 ranked risks and decisions, 1 item on track, and the missing data, each with citations.
+2. **Dashboard.** Quantitative tiles ($170k ARR on flagged accounts, 45 days to the Pearson Co renewal, 3 unscoped promises, 3 P0 roadmap items), engineering capacity by pod, a theme-by-source matrix, and qualitative signals.
+3. **Overall table.** 8 themes joined across all sources.
+4. **Source tables.** One table per document (9, 10, 8, 5 and 6 line items).
 
-A Daily / Monthly / Quarterly / Yearly toggle rescales every view.
-
-**Guardrails the prototype shows:**
-- **Draft mode only.** Juno creates drafts. "Share draft with PM team" stays blocked until all 8 items are reviewed, and rejected items are left out.
-- **No external publishing.** "Publish externally" is always blocked.
-- **Every insight is traceable.** Each one links to at least one source record.
-- **No invented data.** Missing values show as `[no info available]` and appear under "Missing data, not filled in by Juno". For example, FB-105 has no customer accounts and no ARR.
+**Guardrails from the skill file:**
+- Uses only the five allowed sources, and every claim is cited.
+- Missing values show as `[no info available]`, for example the Acme Corp deal value and the owners of Q4 items. Juno doesn't fill them in.
+- Conflicting sources are flagged, not resolved: two reps gave Acme Corp different answers on TikTok.
+- Draft only. "Share with PM team (internal)" unlocks only after "Mark as reviewed by PM". "Publish externally" is always blocked.
 
 ## Debrief
 
