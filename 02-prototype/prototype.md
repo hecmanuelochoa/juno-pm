@@ -9,9 +9,6 @@ https://hecmanuelochoa.github.io/juno-pm/02-prototype/juno-prototype.html
 
 Source: [`juno-prototype.html`](juno-prototype.html). It follows the skill file in [`01-prompting/skill-file.md`](../01-prompting/skill-file.md) and uses only the five documents in [`Source documents_context files`](Source%20documents_context%20files).
 
-Earlier versions:
-- Low-fi wireframe of the same flow: [`prototype.html`](prototype.html) (https://hecmanuelochoa.github.io/juno-pm/02-prototype/prototype.html)
-- First concept, a feedback review console: [`juno-prototype.dc.html`](juno-prototype.dc.html) (runs only inside the Claude Design viewer)
 
 ## What it demonstrates
 
