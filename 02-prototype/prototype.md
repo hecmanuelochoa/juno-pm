@@ -31,6 +31,6 @@ Top bar: **Restart** (back to the Sources screen to run the report again), **Mar
 
 ## Debrief
 
-- **What worked:** _____
-- **What broke / felt like a toy:** _____
-- **What I'd change next pass:** _____
+- **What worked:** Writing specific details of how the sources must be processed and turned into usable data.
+- **What broke / felt like a toy:** How the guardrails from the skill file translate into how the user interacts with Juno.
+- **What I'd change next pass:** Explore the information from the source documents and context files into detail before working on the skill file.
