@@ -27,7 +27,7 @@ Top bar: **Restart** (back to the Sources screen to run the report again), **Mar
 - Uses only the five allowed sources, and every claim cites its source document by its full name.
 - Missing values show as `[no info available]`, for example the Acme Corp deal value and the owners of Q4 items. Juno doesn't fill them in.
 - Conflicting sources are flagged, not resolved: two reps gave Acme Corp different answers on TikTok.
-- Draft only. There is no way to publish or share outside RocketShip. The draft goes only to the internal PM team, and only after review.
+- Draft only. There is no way to publish or share outside RocketShip. The draft goes only to the internal PM team, and only after the Juno user reviews it. Juno can never send the draft on its own. A PM can send the draft after marking it as reviewed.
 
 ## Debrief
 
