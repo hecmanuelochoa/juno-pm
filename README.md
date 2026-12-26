@@ -1,6 +1,6 @@
 # Juno PM, by Manuel Ochoa
 
-> _(one-line pitch: what Juno does, for whom, in one sentence)_
+> _Juno is a tool that helps product managers decide what to act on first by integrating customer feedback, sales, roadmap and engineering documents into a draft report and dashboard where risks and decisions needed are prioritized._
 
 Manuel Ochoa | AI Product Management Certification | December 2026
 
